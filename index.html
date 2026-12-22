@@ -1,0 +1,1892 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>莲花·测试小铺</title>
+<script src="https://cdn.jsdelivr.net/npm/html-to-image@1.11.13/dist/html-to-image.js"></script>
+<style>
+  :root{
+    --bg:#fbfaf7; --ink:#11100e; --ink-2:#4d4a43; --ink-3:#8c877b;
+    --line:#e5e1d6; --line-2:#c9c4b6; --accent:#c33a1e; --r:2px;
+    --sans:-apple-system,"SF Pro Display","Helvetica Neue","PingFang SC","Microsoft YaHei",sans-serif;
+    --serif:"Noto Serif SC","Source Han Serif SC","Songti SC",Georgia,serif;
+    --mono:"SF Mono","JetBrains Mono","Cascadia Code",Consolas,monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth;-webkit-font-smoothing:antialiased}
+  body{font-family:var(--sans);background:var(--bg);color:var(--ink);line-height:1.6;font-size:15px;letter-spacing:-.005em}
+  .container{width:100%;max-width:860px;margin:0 auto;padding:0 28px}
+  .header{position:sticky;top:0;z-index:50;background:rgba(251,250,247,.92);backdrop-filter:saturate(140%) blur(8px);border-bottom:1px solid var(--line)}
+  .header-inner{display:flex;align-items:center;justify-content:space-between;height:52px}
+  .header-actions{display:flex;gap:8px}
+  .logo{font-weight:700;font-size:16px;letter-spacing:-.02em}
+  .logo em{font-style:normal;font-family:var(--mono);font-weight:400;font-size:10px;color:var(--ink-3);letter-spacing:.16em;text-transform:uppercase;margin-left:10px}
+  .header button{font-family:var(--sans);border:1px solid var(--line-2);background:transparent;color:var(--ink);padding:5px 12px;border-radius:var(--r);cursor:pointer;font-size:12px;letter-spacing:.02em;transition:background .15s,border-color .15s,color .15s}
+  .header button:hover{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+  .hero{padding:72px 0 40px;border-bottom:1px solid var(--line);margin-bottom:8px}
+  .hero .kicker{font-family:var(--mono);font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--ink-3);margin-bottom:22px}
+  .hero h1{font-weight:700;font-size:clamp(32px,6vw,56px);line-height:1.05;letter-spacing:-.035em;max-width:700px}
+  .hero h1 span{color:var(--accent)}
+  .hero p{color:var(--ink-2);margin-top:18px;font-size:16px;max-width:500px}
+  .section{padding:36px 0}
+  .section-head{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin-bottom:20px;border-bottom:1px solid var(--ink);padding-bottom:10px}
+  .section-head h2{font-weight:700;font-size:22px;letter-spacing:-.02em}
+  .section-head .count{font-family:var(--mono);font-size:11px;color:var(--ink-3);letter-spacing:.1em;text-transform:uppercase}
+  .cat-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:8px}
+  .cat-card{border:1px solid var(--line);background:#fff;padding:22px;cursor:pointer;transition:border-color .15s,transform .15s;position:relative}
+  .cat-card:hover{border-color:var(--ink);transform:translateY(-2px)}
+  .cat-card .cat-code{font-family:var(--mono);font-size:10px;letter-spacing:.16em;color:var(--ink-3);margin-bottom:10px}
+  .cat-card .cat-count{position:absolute;top:22px;right:22px;font-family:var(--mono);font-size:10px;color:var(--ink-3)}
+  .cat-card h3{font-weight:700;font-size:22px;letter-spacing:-.02em;margin-bottom:6px}
+  .cat-card p{font-size:13px;color:var(--ink-2);line-height:1.55;margin-bottom:12px}
+  .cat-card .cat-preview{font-size:12px;color:var(--ink-3);border-top:1px solid var(--line);padding-top:10px;line-height:1.6}
+  .tests{display:flex;flex-direction:column;border-top:1px solid var(--ink)}
+  .test-card{display:grid;grid-template-columns:1fr auto;gap:8px 28px;padding:24px 0;border-bottom:1px solid var(--line);align-items:start}
+  .test-card .index{font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:var(--ink-3);margin-bottom:8px}
+  .test-card h3{font-weight:600;font-size:20px;line-height:1.25;letter-spacing:-.02em;margin-bottom:6px}
+  .test-card .desc{color:var(--ink-2);font-size:14px;max-width:560px;line-height:1.55}
+  .test-card .test-hint{font-family:var(--mono);font-size:11px;color:var(--ink-3);margin-top:8px;padding-left:10px;border-left:2px solid var(--line-2)}
+  .test-card .actions{display:flex;flex-direction:column;align-items:flex-end;gap:8px;flex-shrink:0;padding-top:14px}
+  .test-card .link-btn{border:none;background:none;font-family:var(--sans);color:var(--ink-3);font-size:11px;cursor:pointer;text-decoration:underline;text-underline-offset:3px;padding:0}
+  .test-card .link-btn:hover{color:var(--accent)}
+  .btn{display:inline-block;font-weight:600;font-size:13px;padding:9px 18px;border-radius:var(--r);background:var(--ink);color:var(--bg);border:1px solid var(--ink);cursor:pointer;text-align:center;transition:background .15s,color .15s;font-family:var(--sans);letter-spacing:-.005em}
+  .btn:hover{background:var(--accent);border-color:var(--accent)}
+  .btn:disabled{opacity:.6;cursor:wait}
+  .btn-full{width:100%}
+  .btn-ghost{width:100%;padding:9px;background:transparent;border:1px solid var(--line-2);border-radius:var(--r);cursor:pointer;margin-top:8px;font-family:var(--sans);font-size:13px;color:var(--ink-2);transition:background .15s,border-color .15s,color .15s}
+  .btn-ghost:hover{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+  .setup-head{padding:48px 0 24px;border-bottom:1px solid var(--line);margin-bottom:28px}
+  .setup-head h2{font-weight:700;font-size:clamp(24px,4.5vw,34px);letter-spacing:-.025em;line-height:1.1;margin-bottom:10px}
+  .setup-head p{color:var(--ink-2);font-size:14px;max-width:560px}
+  .back-link{width:auto;margin:0 0 18px;padding:6px 14px;display:inline-block}
+  .level-label{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-3);margin-bottom:12px}
+  .level-options{display:grid;gap:10px;margin-bottom:28px}
+  .level-options.two-col{grid-template-columns:repeat(2,1fr)}
+  .level-options.three-col{grid-template-columns:repeat(3,1fr)}
+  .level-options.one-col{grid-template-columns:1fr}
+  .level-option{border:1px solid var(--line-2);border-radius:var(--r);padding:14px 12px;cursor:pointer;background:transparent;transition:border-color .15s,background .15s}
+  .level-option:hover{border-color:var(--ink)}
+  .level-option.on{border-color:var(--accent);background:#fff}
+  .level-option.on .lv-name{color:var(--accent)}
+  .level-option .lv-name{font-weight:600;font-size:14px;letter-spacing:-.01em}
+  .level-option .lv-meta{font-family:var(--mono);font-size:11px;color:var(--ink-3);margin-top:3px}
+  .meta-form{padding-top:8px}
+  .meta-form h2{font-weight:600;font-size:16px;letter-spacing:-.01em;margin-bottom:6px}
+  .meta-form .small-hint{font-family:var(--mono);font-size:11px;color:var(--ink-3);margin-bottom:12px;padding-left:10px;border-left:2px solid var(--line-2)}
+  .meta-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0 20px}
+  .field{display:flex;flex-direction:column;gap:5px}
+  .field label{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3)}
+  .field input,.field select{padding:8px 0;border:none;border-bottom:1px solid var(--line-2);border-radius:0;font-size:14px;font-family:var(--sans);background:transparent;color:var(--ink)}
+  .field input:focus,.field select:focus{outline:none;border-bottom-color:var(--accent)}
+  .animal-picker{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+  .animal-opt{border:1px solid var(--line-2);background:transparent;border-radius:var(--r);padding:9px 8px;cursor:pointer;font-size:14px;font-family:var(--sans);color:var(--ink);transition:border-color .15s,background .15s}
+  .animal-opt.on{border-color:var(--accent);background:#fff;font-weight:600;color:var(--accent)}
+  .quiz-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px;font-family:var(--mono);font-size:11px;letter-spacing:.14em;color:var(--ink-3);text-transform:uppercase}
+  .progress{height:1px;background:var(--line);margin-bottom:28px}
+  .progress i{display:block;height:100%;background:var(--ink);width:0;transition:width .25s}
+  .q{padding:18px 0;border-bottom:1px solid var(--line)}
+  .q:last-child{border-bottom:none}
+  .q .qt{font-size:15px;line-height:1.55;margin-bottom:12px;max-width:620px;font-weight:500}
+  .scale{display:flex;gap:6px}
+  .scale button{flex:1;padding:8px 0;border:1px solid var(--line-2);background:transparent;border-radius:var(--r);cursor:pointer;font-size:12px;font-family:var(--mono);color:var(--ink-3);transition:all .12s}
+  .scale button:hover{border-color:var(--ink);color:var(--ink)}
+  .scale button.on{background:var(--ink);border-color:var(--ink);color:var(--bg);font-weight:600}
+  .scale-labels{display:flex;justify-content:space-between;font-family:var(--mono);font-size:10px;color:var(--ink-3);margin-top:5px}
+  .choices{display:flex;flex-direction:column;gap:6px;margin-top:4px}
+  .choices button{text-align:left;padding:10px 12px;border:1px solid var(--line-2);background:transparent;border-radius:var(--r);cursor:pointer;font-size:14px;font-family:var(--sans);line-height:1.5;color:var(--ink);transition:border-color .12s,background .12s}
+  .choices button:hover{border-color:var(--ink)}
+  .choices button.on{border-color:var(--ink);background:#fff}
+  .report{padding:0 0 28px}
+  .report h3{font-weight:700;font-size:16px;letter-spacing:-.015em;margin:28px 0 10px;padding-bottom:7px;border-bottom:1px solid var(--ink)}
+  .report p{font-size:14px;color:var(--ink-2);margin-bottom:8px;max-width:640px;line-height:1.65}
+  .report .muted{color:var(--ink-3);font-size:11px;font-family:var(--mono);letter-spacing:.04em}
+  .main-type-hero{padding:32px 0 18px;border-bottom:2px solid var(--ink);margin-bottom:6px}
+  .main-type-hero .hero-kicker{font-family:var(--mono);font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--accent);margin-bottom:10px}
+  .main-type-hero .hero-name{font-weight:700;font-size:clamp(28px,5.5vw,48px);letter-spacing:-.035em;line-height:1.05}
+  .main-type-hero .hero-short{font-size:14px;color:var(--ink-2);margin-top:10px;max-width:560px}
+  .main-type-hero .hero-short strong{color:var(--ink);font-weight:600}
+  .bar-row{display:flex;align-items:center;gap:12px;margin-bottom:9px;font-size:13px}
+  .bar-row .label{width:104px;flex-shrink:0;color:var(--ink-2);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .bar-row .track{flex:1;height:3px;background:var(--line)}
+  .bar-row .track i{display:block;height:100%;background:var(--ink);transition:width .3s}
+  .bar-row.is-main .track i{background:var(--accent)}
+  .bar-row.is-main .label{color:var(--ink);font-weight:600}
+  .bar-row.is-main .val{color:var(--accent);font-weight:700}
+  .bar-row .val{width:64px;text-align:right;font-family:var(--mono);font-size:11px;font-weight:600}
+  .summary{background:#fff;padding:16px 18px;margin-top:18px;border:1px solid var(--line)}
+  .summary strong{font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-3);display:block;margin-bottom:8px}
+  .summary p{font-size:14px;color:var(--ink-2)}
+  .note{background:transparent;padding:12px 14px;margin-top:18px;border-left:2px solid var(--line-2);font-size:12px;color:var(--ink-3);line-height:1.7}
+  .note strong{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);display:block;margin-bottom:3px}
+  .chart-wrap{display:flex;align-items:center;gap:20px;flex-wrap:wrap;margin:10px 0}
+  .chart-wrap svg{flex-shrink:0}
+  .mbti-pair{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;margin-bottom:12px;font-size:13px}
+  .mbti-pair .side{padding:9px 12px;border:1px solid var(--line-2);font-family:var(--mono);font-size:12px;display:flex;justify-content:space-between;align-items:center}
+  .mbti-pair .side.is-main{border-color:var(--ink);background:#fff;font-weight:700}
+  .mbti-pair .vs{font-family:var(--mono);font-size:10px;color:var(--ink-3);letter-spacing:.14em}
+  .combo-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+  .combo-card{border:1px solid var(--line);padding:14px;background:#fff}
+  .combo-card .cc-label{font-family:var(--mono);font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);margin-bottom:6px}
+  .combo-card .cc-name{font-weight:700;font-size:17px;letter-spacing:-.01em;margin-bottom:4px}
+  .combo-card .cc-desc{font-size:12px;color:var(--ink-2);line-height:1.5}
+  .profile-head{padding:44px 0 20px;border-bottom:1px solid var(--ink);margin-bottom:8px}
+  .profile-head h2{font-weight:700;font-size:clamp(26px,5vw,36px);letter-spacing:-.025em}
+  .profile-head p{color:var(--ink-2);font-size:14px;margin-top:8px}
+  .profile-list{display:flex;flex-direction:column;border-top:1px solid var(--line)}
+  .profile-item{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:16px 0;border-bottom:1px solid var(--line)}
+  .profile-item .pi-name{font-size:14px;font-weight:600}
+  .profile-item .pi-meta{font-size:11px;color:var(--ink-3);font-family:var(--mono);margin-top:2px}
+  .profile-item .pi-result{font-size:14px;color:var(--accent);font-weight:600;text-align:right;max-width:220px}
+  .profile-empty{color:var(--ink-3);font-size:14px;padding:32px 0;text-align:center}
+  .footer{padding:40px 0 28px;border-top:1px solid var(--line);margin-top:40px;font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:var(--ink-3);text-transform:uppercase;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+  .modal{position:fixed;inset:0;z-index:110;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(17,16,14,.72)}
+  .modal.show{display:flex}
+  .modal-box{background:var(--bg);padding:28px 24px 20px;width:100%;max-width:420px;max-height:90vh;overflow-y:auto;border:1px solid var(--ink)}
+  .modal-box h3{font-weight:700;font-size:20px;letter-spacing:-.02em;margin-bottom:10px}
+  .modal-box p{font-size:13px;color:var(--ink-2);margin-bottom:18px;line-height:1.6}
+  .img-preview{width:100%;max-height:56vh;overflow:auto;border:1px solid var(--line);background:#fbfaf7;margin-bottom:14px}
+  .img-preview img{display:block;width:100%}
+  .hidden{display:none}
+  @media(max-width:640px){
+    .container{padding:0 20px}
+    .hero{padding:52px 0 28px}
+    .cat-grid{grid-template-columns:1fr}
+    .test-card{grid-template-columns:1fr;gap:10px}
+    .test-card .actions{flex-direction:row;align-items:center;justify-content:flex-start;flex-wrap:wrap;padding-top:0}
+    .meta-grid{grid-template-columns:1fr}
+    .level-options.three-col,.level-options.two-col{grid-template-columns:1fr}
+    .animal-picker{grid-template-columns:repeat(2,1fr)}
+    .main-type-hero .hero-name{font-size:30px}
+    .chart-wrap{flex-direction:column;align-items:flex-start}
+    .mbti-pair{grid-template-columns:1fr;gap:4px}
+    .mbti-pair .vs{display:none}
+    .combo-grid{grid-template-columns:1fr}
+    .profile-item{flex-direction:column;align-items:flex-start;gap:4px}
+    .profile-item .pi-result{text-align:left}
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="container header-inner">
+    <div class="logo">莲花小铺<em>tests &amp; notes</em></div>
+    <div class="header-actions">
+      <button id="settingsBtn">设置</button>
+      <button id="homeBtn">首页</button>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+
+  <section id="viewHome">
+    <div class="hero">
+      <div class="kicker">Self-exploration / 2026</div>
+      <h1>尊从内心，<br>了解自己，<span></span>不用着急定义。</h1>
+      <p> 莲不自知，你也不必修剪自己的形状 。</p>
+    </div>
+    <div class="section">
+      <div class="section-head">
+        <h2>四大模块</h2>
+        <span class="count">4 categories</span>
+      </div>
+      <div class="cat-grid" id="catList"></div>
+    </div>
+  </section>
+
+  <section id="viewCategory" class="hidden">
+    <div class="setup-head">
+      <button class="btn-ghost back-link" id="backToCatHome">← 返回四大分类</button>
+      <h2 id="catTitle"></h2>
+      <p id="catDesc"></p>
+    </div>
+    <div class="section" style="padding-top:0">
+      <div class="tests" id="catTestList"></div>
+    </div>
+  </section>
+
+  <section id="viewProfile" class="hidden">
+    <div class="profile-head">
+      <h2>个人信息</h2>
+      <p>这里显示你在本机测过的结果，仅保存在当前浏览器。</p>
+    </div>
+    <div class="section" style="padding-top:0">
+      <div class="profile-list" id="profileList"></div>
+      <button class="btn btn-full" id="profileBackBtn" style="margin-top:24px">返回首页</button>
+      <button class="btn-ghost" id="clearProfileBtn">清空全部测试记录</button>
+    </div>
+  </section>
+
+  <section id="viewSetup" class="hidden">
+    <div class="setup-head">
+      <h2 id="setupTitle"></h2>
+      <p id="setupDesc"></p>
+    </div>
+    <div class="level-label">选择档位</div>
+    <div class="level-options" id="levelOptions"></div>
+    <div id="breedBox" class="hidden">
+      <p class="small-hint">建议先测试动物塑，再结合结果测试</p>
+      <h2 style="font-weight:600;font-size:16px;letter-spacing:-.01em">选择动物塑分支</h2>
+      <div class="animal-picker" id="animalPicker"></div>
+      <p id="breedHint" style="font-size:12px;color:var(--ink-3);margin-top:8px"></p>
+    </div>
+    <div id="dietBox" class="hidden">
+      <p class="small-hint">先排除您不吃的，再匹配餐厅</p>
+      <h2 style="font-weight:600;font-size:16px;letter-spacing:-.01em">口味偏好（可多选）</h2>
+      <div class="animal-picker" id="dietPicker" style="grid-template-columns:repeat(2,1fr)"></div>
+    </div>
+    <div class="meta-form" id="metaForm">
+      <h2>补充一点信息（可选）</h2>
+      <p style="color:var(--ink-3);font-size:12px;margin-bottom:12px">只用于报告里的风格注脚，不参与评分、上传。</p>
+      <div class="meta-grid">
+        <div class="field"><label>昵称</label><input id="metaName" placeholder="怎么称呼您" maxlength="20"></div>
+        <div class="field"><label>星座</label><select id="metaZodiac">
+          <option value="">不填</option><option>白羊座</option><option>金牛座</option><option>双子座</option>
+          <option>巨蟹座</option><option>狮子座</option><option>处女座</option><option>天秤座</option>
+          <option>天蝎座</option><option>射手座</option><option>摩羯座</option><option>水瓶座</option><option>双鱼座</option>
+        </select></div>
+        <div class="field"><label>MBTI</label><select id="metaMbti">
+          <option value="">不填</option><option>INTJ</option><option>INTP</option><option>ENTJ</option><option>ENTP</option>
+          <option>INFJ</option><option>INFP</option><option>ENFJ</option><option>ENFP</option>
+          <option>ISTJ</option><option>ISFJ</option><option>ESTJ</option><option>ESFJ</option>
+          <option>ISTP</option><option>ISFP</option><option>ESTP</option><option>ESFP</option>
+        </select></div>
+        <div class="field"><label>当前状态</label><select id="metaStatus">
+          <option value="">不填</option><option>单身，想了解自己</option>
+          <option>有伴侣，想一起探索</option><option>只是想玩玩测试</option>
+        </select></div>
+      </div>
+      <button class="btn btn-full" id="startQuizBtn">开始答题</button>
+      <button class="btn-ghost" id="backHomeBtn">返回测试列表</button>
+    </div>
+  </section>
+
+  <section id="viewQuiz" class="hidden">
+    <div class="section">
+      <div class="quiz-head">
+        <span id="quizProgressText"></span>
+        <span id="quizLevelText"></span>
+      </div>
+      <div class="progress"><i id="progressBar"></i></div>
+      <div id="quizQuestions"></div>
+      <button class="btn btn-full" id="nextPageBtn">下一页</button>
+      <button class="btn-ghost" id="quitQuizBtn">退出测评</button>
+    </div>
+  </section>
+
+  <section id="viewReport" class="hidden">
+    <div class="section">
+      <div class="report" id="reportBox"></div>
+      <p style="font-size:12px;color:var(--ink-3);margin-top:6px;font-family:var(--mono);letter-spacing:.02em">点击「保存到相册」可生成图片，手机端长按图片保存。</p>
+      <button class="btn btn-full" id="saveImgBtn" style="margin-top:10px">保存到相册</button>
+      <button class="btn btn-full" id="copyReportBtn" style="margin-top:8px;background:transparent;color:var(--ink);border-color:var(--ink-2)">复制报告文字</button>
+      <button class="btn-ghost" id="retakeBtn">重新测一次</button>
+      <button class="btn-ghost" id="toBreedBtn" style="display:none">去测我的具体品种</button>
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer">
+  <div class="container" style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;width:100%">
+    <span>莲花· 测试小铺</span>
+    <span>仅供娱乐，不构成心理或医学建议</span>
+  </div>
+</footer>
+
+<div class="modal" id="ageModal">
+  <div class="modal-box">
+    <h3>年龄确认</h3>
+    <p>本测试仅面向 18 岁及以上用户。内容用于自我探索与科普，不包含露骨描述。</p>
+    <button class="btn btn-full" id="ageOkBtn">我已满 18 岁，继续</button>
+    <button class="btn-ghost" id="ageNoBtn">我未满 18 岁</button>
+  </div>
+</div>
+
+<div class="modal" id="imgModal">
+  <div class="modal-box" style="max-width:520px">
+    <h3>长按图片保存到相册</h3>
+    <p>手机端请长按下面的图片，选择「保存图片 / 存储到照片」；桌面端可点击下方下载按钮。</p>
+    <div class="img-preview" id="imgPreviewWrap">
+      <img id="reportImg" alt="测试报告图片">
+    </div>
+    <button class="btn btn-full" id="downloadImgBtn">下载图片</button>
+    <button class="btn-ghost" id="shareImgBtn">分享 / 存入相册</button>
+    <button class="btn-ghost" id="closeImgModal">关闭</button>
+  </div>
+</div>
+
+<script>
+/* 工具 */
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function shuffle(arr){ const a=[...arr]; for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
+const clampScore = v => Math.max(0, Math.min(100, Number(v) || 0));
+function fmtScore(v){ const n=Number(v); if(Math.abs(n-Math.round(n))<.0001) return String(Math.round(n)); return n.toFixed(1); }
+
+/* 01 MBTI */
+const MBTI_DIMS = [{ key:'EI', name:'能量来源' }, { key:'SN', name:'信息获取' }, { key:'TF', name:'决策方式' }, { key:'JP', name:'生活态度' }];
+const MBTI_BANK = {
+  EI:[
+    {text:'忙完一周，你更想怎么恢复精力？',a:'约朋友出去热闹一下',b:'一个人待着，谁也不见',aKey:'E',bKey:'I'},
+    {text:'在陌生场合里，你通常：',a:'很快就能和人聊起来',b:'先观察，等别人开口',aKey:'E',bKey:'I'},
+    {text:'你更喜欢的社交节奏是：',a:'人多、话题多、随时能切换',b:'小圈子、深聊、不用一直说话',aKey:'E',bKey:'I'},
+    {text:'遇到一个想法时，你更习惯：',a:'边说边想，在对话里理清',b:'先想清楚，再决定要不要说',aKey:'E',bKey:'I'},
+    {text:'你更容易被哪种状态吸引？',a:'热闹之后的尽兴',b:'独处之后的清醒',aKey:'E',bKey:'I'},
+    {text:'别人通常怎么形容你？',a:'容易接近，话题多',b:'安静，但熟了之后话不少',aKey:'E',bKey:'I'},
+    {text:'你去参加一个会议，更享受：',a:'现场讨论、即兴互动',b:'提前准备、安静思考',aKey:'E',bKey:'I'},
+    {text:'你更喜欢的工作方式是：',a:'团队协作、边做边聊',b:'独立完成、不被打断',aKey:'E',bKey:'I'},
+    {text:'一个空白的周末，你通常会：',a:'主动联系朋友约点什么',b:'关掉手机，自己待着',aKey:'E',bKey:'I'},
+    {text:'你更喜欢在哪种环境里学习？',a:'有同学一起讨论、互相提问',b:'自己安安静静看书',aKey:'E',bKey:'I'},
+    {text:'电话响起时，你的第一反应：',a:'接起来，边聊边说',b:'先看看是谁，再决定要不要接',aKey:'E',bKey:'I'},
+    {text:'参加完一个派对，你通常：',a:'意犹未尽，还想继续聊',b:'电量耗尽，只想回家',aKey:'E',bKey:'I'},
+    {text:'如果必须选一个，你更喜欢：',a:'认识很多新朋友',b:'有三两个知根知底的人',aKey:'E',bKey:'I'},
+    {text:'你的注意力通常：',a:'容易被周围的人事吸引',b:'更习惯向内聚焦',aKey:'E',bKey:'I'},
+    {text:'在一个需要长期投入的项目里，你更喜欢：',a:'轮流和人讨论进度',b:'自己专注地推进',aKey:'E',bKey:'I'},
+    {text:'向陌生人开口前，你通常：',a:'直接说，边试探边聊',b:'先在脑子里排演一下',aKey:'E',bKey:'I'},
+    {text:'你更享受哪种恋爱状态？',a:'经常一起出门、有新鲜互动',b:'两个人安静地待着，各做各的',aKey:'E',bKey:'I'},
+    {text:'别人提出一个你不同意的看法，你更倾向：',a:'当场就说出来',b:'先搁着，回去再想',aKey:'E',bKey:'I'},
+    {text:'你更喜欢哪种聚会形式？',a:'多人、多话题、随时流动',b:'三四个人，聊得深',aKey:'E',bKey:'I'},
+    {text:'你更愿意被评价为：',a:'热情、有活力',b:'沉稳、有自己的世界',aKey:'E',bKey:'I'},
+    {text:'一个陌生城市，你更愿意：',a:'直接问路、和当地人聊天',b:'自己查地图、慢慢摸索',aKey:'E',bKey:'I'},
+    {text:'你更喜欢的居住环境：',a:'热闹的街区，随时有人气',b:'安静的角落，少被打扰',aKey:'E',bKey:'I'},
+    {text:'你更喜欢在什么场景下做决定？',a:'和人聊过之后',b:'自己想清楚之后',aKey:'E',bKey:'I'},
+    {text:'你觉得哪种社交更省力？',a:'和一群人一起闹',b:'和一两个朋友深聊',aKey:'E',bKey:'I'},
+    {text:'到一个新环境，你更习惯：',a:'主动打头阵打招呼',b:'等别人先开口',aKey:'E',bKey:'I'},
+    {text:'你更喜欢哪类电影：',a:'群像戏、热闹、有对话感',b:'独白、留白、有沉静感',aKey:'E',bKey:'I'},
+    {text:'如果让你组织活动，你会：',a:'拉群、发消息、聊着定',b:'列清单、排流程、自己先过一遍',aKey:'E',bKey:'I'},
+    {text:'你更喜欢哪种学习方式：',a:'边做边和人讨论',b:'自己反复推敲',aKey:'E',bKey:'I'},
+    {text:'当一个想法还没成形，你会：',a:'说出来，看看对方反应',b:'先不说，自己多想想',aKey:'E',bKey:'I'},
+    {text:'你更愿意被哪种氛围打动？',a:'灯火通明、谈笑风生',b:'万家灯火、独自清醒',aKey:'E',bKey:'I'},
+    {text:'你更习惯哪种工作节奏？',a:'多任务切换，随时响应',b:'单线程专注，一次一件事',aKey:'E',bKey:'I'},
+    {text:'你更愿意先：',a:'认识人，再做事',b:'做事，人自然会认识',aKey:'E',bKey:'I'}
+  ],
+  SN:[
+    {text:'拿到一个新任务，你先看：',a:'具体步骤和眼前要做什么',b:'整体方向和它可能带来的变化',aKey:'S',bKey:'N'},
+    {text:'你更相信：',a:'亲眼看到、亲身体验过的东西',b:'直觉和那些「说不清但感觉得到」的东西',aKey:'S',bKey:'N'},
+    {text:'聊天时你更容易被哪种内容吸引？',a:'真实发生的事、可操作的细节',b:'假设、比喻、未来的可能性',aKey:'S',bKey:'N'},
+    {text:'你更喜欢的表达方式是：',a:'说清楚、讲具体',b:'留一点想象空间',aKey:'S',bKey:'N'},
+    {text:'回忆一件事时，你通常记得：',a:'当时的场景、细节、原话',b:'当时的感受和它让你联想到什么',aKey:'S',bKey:'N'},
+    {text:'你更倾向于：',a:'把眼前的事做好，再说下一步',b:'先想很远，再倒推现在',aKey:'S',bKey:'N'},
+    {text:'你更喜欢的说明书是：',a:'步骤清楚、有图有真相',b:'概念先讲、细节自己琢磨',aKey:'S',bKey:'N'},
+    {text:'你更爱看哪种书？',a:'有具体案例和方法论',b:'抽象、有想象空间的',aKey:'S',bKey:'N'},
+    {text:'你更愿意被评价为：',a:'靠谱、落地、有执行力',b:'有想法、有洞察、有视野',aKey:'S',bKey:'N'},
+    {text:'你更容易被哪种细节打动？',a:'真实的触感、具体的质感',b:'氛围感、某种「对的感觉」',aKey:'S',bKey:'N'},
+    {text:'你更喜欢的聊天方式是：',a:'聊身边的、具体的、发生的',b:'聊假设、聊如果、聊未来',aKey:'S',bKey:'N'},
+    {text:'面对一个你从没做过的事，你会：',a:'先看别人怎么做，照着做一遍',b:'先想象如果是我我会怎么做',aKey:'S',bKey:'N'},
+    {text:'你更喜欢的公司氛围是：',a:'把事做扎实、流程清晰',b:'有想法、有试错空间',aKey:'S',bKey:'N'},
+    {text:'你更愿意相信：',a:'数据和经验',b:'直觉和灵感',aKey:'S',bKey:'N'},
+    {text:'你更喜欢的音乐是：',a:'有具体情绪和画面的',b:'氛围、抽象、留白多的',aKey:'S',bKey:'N'},
+    {text:'你更喜欢的老师是：',a:'讲得清楚、条理分明',b:'讲得有趣、能启发想象',aKey:'S',bKey:'N'},
+    {text:'你更在意的是：',a:'这件事现在能不能做成',b:'这件事未来有没有可能',aKey:'S',bKey:'N'},
+    {text:'你更喜欢的爱好是：',a:'能上手做的、有实感的',b:'能想到很远的、有想象空间的',aKey:'S',bKey:'N'},
+    {text:'你更喜欢的电影类型：',a:'现实题材、日常生活的',b:'科幻、超现实、隐喻的',aKey:'S',bKey:'N'},
+    {text:'你更喜欢别人给你的礼物是：',a:'我一直想要的、实用的',b:'我想不到的、有惊喜的',aKey:'S',bKey:'N'},
+    {text:'你的房间通常：',a:'有生活气息、堆着各种东西',b:'简洁、留白、让人安静',aKey:'S',bKey:'N'},
+    {text:'你更喜欢哪种沟通？',a:'清晰、直接、不绕',b:'有隐喻、有余味',aKey:'S',bKey:'N'},
+    {text:'你更愿意被哪种人吸引？',a:'实在、可靠、做得到',b:'有趣、有想法、能启发',aKey:'S',bKey:'N'},
+    {text:'你更喜欢的旅行是：',a:'去一个具体的地方、做具体的事',b:'在路上感受、随想随走',aKey:'S',bKey:'N'},
+    {text:'你更习惯：',a:'按已知的方法做事',b:'自己摸索新的可能',aKey:'S',bKey:'N'},
+    {text:'你更关注：',a:'当下的状态',b:'未来的走势',aKey:'S',bKey:'N'},
+    {text:'你更喜欢：',a:'一张具体的清单',b:'一张大概的地图',aKey:'S',bKey:'N'},
+    {text:'你更相信哪句话？',a:'眼见为实',b:'心有所感',aKey:'S',bKey:'N'},
+    {text:'你更喜欢的画画风格：',a:'写实、细节清晰',b:'抽象、有留白',aKey:'S',bKey:'N'},
+    {text:'你更愿意做的事：',a:'把一件事做到极致',b:'想一个前所未有的可能',aKey:'S',bKey:'N'},
+    {text:'你更喜欢的习惯是：',a:'记录细节、有据可查',b:'记录灵感、随时联想',aKey:'S',bKey:'N'},
+    {text:'你更愿意：',a:'活在具体里',b:'活在想象里',aKey:'S',bKey:'N'}
+  ],
+  TF:[
+    {text:'朋友向你抱怨，你的第一反应是：',a:'帮他分析问题出在哪',b:'先让他知道你在听、你站他这边',aKey:'T',bKey:'F'},
+    {text:'做决定时，你更看重：',a:'逻辑是否成立、结果是否合理',b:'对人的影响、大家会不会难受',aKey:'T',bKey:'F'},
+    {text:'别人说你「太直接」时，你通常觉得：',a:'直接比绕弯子好',b:'那可能是我没照顾到对方感受',aKey:'T',bKey:'F'},
+    {text:'你更难忍受的是：',a:'事情明显不讲道理',b:'气氛明显让人不舒服',aKey:'T',bKey:'F'},
+    {text:'你更愿意被评价为：',a:'公正、清醒',b:'体贴、有温度',aKey:'T',bKey:'F'},
+    {text:'冲突发生时，你先处理：',a:'谁对谁错、怎么解决',b:'谁受伤了、怎么安抚',aKey:'T',bKey:'F'},
+    {text:'你更喜欢的老板是：',a:'讲道理、赏罚分明',b:'有人情味、懂你',aKey:'T',bKey:'F'},
+    {text:'你更常用的说服方式是：',a:'摆事实、讲逻辑',b:'讲感受、讲共鸣',aKey:'T',bKey:'F'},
+    {text:'你更容易被哪种人吸引？',a:'聪明、有判断力',b:'温柔、懂你',aKey:'T',bKey:'F'},
+    {text:'你更习惯怎么安慰人？',a:'告诉他下一步怎么做',b:'陪着他，让他知道不孤单',aKey:'T',bKey:'F'},
+    {text:'你更愿意讨论：',a:'这件事对不对',b:'这件事让人舒服吗',aKey:'T',bKey:'F'},
+    {text:'你更害怕的是：',a:'做出不理性的决定',b:'伤害了谁',aKey:'T',bKey:'F'},
+    {text:'你更喜欢的电影结尾是：',a:'真相大白、逻辑成立',b:'有人被理解、被接住',aKey:'T',bKey:'F'},
+    {text:'你更倾向于：',a:'就事论事',b:'顾全关系',aKey:'T',bKey:'F'},
+    {text:'你更可能在什么时候沉默？',a:'讲道理没用的时候',b:'怕说出来伤到人的时候',aKey:'T',bKey:'F'},
+    {text:'你更愿意听到哪句话？',a:'你想得真清楚',b:'你真的很懂我',aKey:'T',bKey:'F'},
+    {text:'你更喜欢的礼物是：',a:'实用、考虑周全的',b:'用心、有情感故事的',aKey:'T',bKey:'F'},
+    {text:'你更喜欢的职业是：',a:'需要冷静判断的',b:'需要与人打交道的',aKey:'T',bKey:'F'},
+    {text:'你更愿意：',a:'讲真话',b:'讲对方能接受的话',aKey:'T',bKey:'F'},
+    {text:'你更倾向于：',a:'客观',b:'体面',aKey:'T',bKey:'F'},
+    {text:'你更愿意被哪种方式拒绝？',a:'直接说清楚原因',b:'委婉、照顾我的感受',aKey:'T',bKey:'F'},
+    {text:'你更喜欢的团队是：',a:'高效、简洁、就事论事',b:'温暖、包容、有归属感',aKey:'T',bKey:'F'},
+    {text:'面对一个错误，你更想：',a:'立刻纠正、想清楚下次怎么避免',b:'先看看犯错的人状态好不好',aKey:'T',bKey:'F'},
+    {text:'你更愿意先：',a:'定规则',b:'谈感受',aKey:'T',bKey:'F'},
+    {text:'你更同意：',a:'公平比和谐重要',b:'和谐比公平重要',aKey:'T',bKey:'F'},
+    {text:'你更容易记住：',a:'谁说得对',b:'谁对我好',aKey:'T',bKey:'F'},
+    {text:'你更习惯：',a:'把事说清楚',b:'把人顾周全',aKey:'T',bKey:'F'},
+    {text:'你更喜欢的沟通节奏是：',a:'直接进入正题',b:'先说两句铺垫',aKey:'T',bKey:'F'},
+    {text:'你更愿意承认：',a:'我错了，那就改',b:'我错了，但这可能也是人之常情',aKey:'T',bKey:'F'},
+    {text:'你更相信：',a:'理性可以解决问题',b:'情感可以支撑人走过去',aKey:'T',bKey:'F'},
+    {text:'你更愿意被哪种方式说服？',a:'给我足够的事实和推理',b:'让我感到你理解我的处境',aKey:'T',bKey:'F'},
+    {text:'你更想成为：',a:'一个公平的人',b:'一个温暖的人',aKey:'T',bKey:'F'}
+  ],
+  JP:[
+    {text:'出门旅行前，你通常：',a:'行程表、备选方案都先列好',b:'大概知道去哪，到了再看',aKey:'J',bKey:'P'},
+    {text:'面对截止日期，你更可能：',a:'提前做完，留出余量',b:'临近时集中冲刺',aKey:'J',bKey:'P'},
+    {text:'你的桌面/文件夹通常是：',a:'分类清楚，东西有固定位置',b:'看着乱，但自己找得到',aKey:'J',bKey:'P'},
+    {text:'计划突然被打乱时，你：',a:'会有点烦躁，想尽快恢复秩序',b:'还好，换个方式继续',aKey:'J',bKey:'P'},
+    {text:'你更喜欢：',a:'事情有定论、可以画句号',b:'事情保持开放、还有别的可能',aKey:'J',bKey:'P'},
+    {text:'别人临时约你，你通常：',a:'如果没提前说，我可能不太想动',b:'看当时状态，可以就出门',aKey:'J',bKey:'P'},
+    {text:'你更喜欢的周末是：',a:'有安排、心里有数',b:'完全随性、想到哪做到哪',aKey:'J',bKey:'P'},
+    {text:'你更愿意：',a:'提前把选择锁定',b:'留一点余地，到时候再说',aKey:'J',bKey:'P'},
+    {text:'一个长期项目，你会：',a:'先列计划、分阶段',b:'先动手，再边走边看',aKey:'J',bKey:'P'},
+    {text:'你更喜欢的购物方式是：',a:'先列清单、按清单买',b:'逛着看，看到合适的再说',aKey:'J',bKey:'P'},
+    {text:'你的手机相册：',a:'分类、命名、定期整理',b:'乱但都不舍得删',aKey:'J',bKey:'P'},
+    {text:'一个突然空出来的下午，你会：',a:'提前想好做什么',b:'随缘，想到什么做什么',aKey:'J',bKey:'P'},
+    {text:'你更喜欢的合作方式是：',a:'提前分工、明确职责',b:'边做边调整、有弹性',aKey:'J',bKey:'P'},
+    {text:'你更受不了：',a:'一直拖着没结果',b:'被安排得死死的',aKey:'J',bKey:'P'},
+    {text:'你更喜欢的约会方式是：',a:'提前定好餐厅和时间',b:'见面再说，随缘',aKey:'J',bKey:'P'},
+    {text:'你更倾向于：',a:'把事做完再说',b:'先试试看，做完再说',aKey:'J',bKey:'P'},
+    {text:'你更喜欢的写作方式是：',a:'先列大纲，再往里填',b:'想到哪写到哪，最后再改',aKey:'J',bKey:'P'},
+    {text:'你更愿意：',a:'按计划行事',b:'随机应变',aKey:'J',bKey:'P'},
+    {text:'你更喜欢的房间是：',a:'东西都有固定位置',b:'灵感满屋、随时能动手',aKey:'J',bKey:'P'},
+    {text:'你更习惯：',a:'先把事情想完整',b:'先做一个再说',aKey:'J',bKey:'P'},
+    {text:'你更在意的体验是：',a:'掌控感、有秩序',b:'自由度、有弹性',aKey:'J',bKey:'P'},
+    {text:'你更愿意被评价为：',a:'有条理、靠谱',b:'灵活、有趣',aKey:'J',bKey:'P'},
+    {text:'你更喜欢的节奏：',a:'早做完早轻松',b:'到最后集中爆发',aKey:'J',bKey:'P'},
+    {text:'你更愿意：',a:'让事情尘埃落定',b:'让事情保持可能',aKey:'J',bKey:'P'},
+    {text:'你更喜欢的 app 管理：',a:'会定期清理整理',b:'能用就行，不乱删',aKey:'J',bKey:'P'},
+    {text:'你更倾向于：',a:'提前备好退路',b:'走一步看一步',aKey:'J',bKey:'P'},
+    {text:'你更喜欢的相处方式是：',a:'明确的约定和规划',b:'有弹性的、随缘的',aKey:'J',bKey:'P'},
+    {text:'你更习惯：',a:'先做难的那件',b:'先做顺手的那件',aKey:'J',bKey:'P'},
+    {text:'面对一个选择，你更愿意：',a:'尽快决定，避免悬着',b:'多想一会，看看有没有更好的',aKey:'J',bKey:'P'},
+    {text:'你更喜欢的日程是：',a:'清楚、有序',b:'空白、自由',aKey:'J',bKey:'P'},
+    {text:'你更倾向于：',a:'把事情收尾',b:'把事情打开',aKey:'J',bKey:'P'},
+    {text:'你更愿意：',a:'事先准备',b:'临场应对',aKey:'J',bKey:'P'}
+  ]
+};
+const MBTI_TYPES = {'INTJ':'建筑师','INTP':'逻辑学家','ENTJ':'指挥官','ENTP':'辩论家','INFJ':'提倡者','INFP':'调停者','ENFJ':'主人公','ENFP':'竞选者','ISTJ':'物流师','ISFJ':'守卫者','ESTJ':'总经理','ESFJ':'执政官','ISTP':'鉴赏家','ISFP':'探险家','ESTP':'企业家','ESFP':'表演者'};
+
+/* 02 六维度 */
+const DIMS = [{key:'D',name:'主导倾向'},{key:'S',name:'顺从倾向'},{key:'X',name:'探索开放度'},{key:'B',name:'边界清晰度'},{key:'C',name:'沟通与同意'},{key:'A',name:'安全感需求'}];
+const BANK = {
+  D:[['我喜欢在亲密关系里掌握节奏'],['由我来决定下一步，会让我更安心'],['我享受为对方设定规则和安排'],['看到对方因为我的引导而放松，我很有成就感'],['我擅长观察对方的反应并调整节奏'],['被依赖的感觉让我满足'],['我喜欢在事前把场景安排清楚'],['我倾向于做关系里的决策者'],['掌控全局让我有安全感'],['对方把选择权交给我时，我感到被信任']],
+  S:[['被明确告知该做什么，会让我放松'],['我享受把控制权交给信任的人'],['被照顾和引导让我有安全感'],['在亲密场景里，我更愿意跟随对方的节奏'],['明确的指令比模糊的暗示让我舒服'],['我希望对方能替我拿主意'],['我享受被安排好的感觉'],['对方主导时，我更放松'],['把决定权交出去让我松一口气'],['我在被引导时更容易投入']],
+  X:[['我愿意尝试没体验过的方式'],['新鲜感对关系很重要'],['我对非传统的关系模式持开放态度'],['我愿意和伴侣讨论禁忌话题'],['我愿意在安全前提下冒险'],['我对角色扮演感兴趣'],['我愿意尝试不同的场景和氛围'],['我觉得探索是关系的一部分'],['我喜欢打破常规的亲密安排'],['我会主动寻找新的体验机会']],
+  B:[['我很清楚自己绝对不能接受什么'],['我会在开始前说清楚自己的底线'],['一旦越过我的边界，我会立刻叫停'],['我能分辨「勉强」和「愿意」'],['我知道自己的安全词或退出方式'],['我能在压力下坚持自己的底线'],['我清楚哪些事需要提前沟通'],['我对自己的底线有明确排序'],['我会主动询问对方的边界'],['我会在陌生场景里先确认规则']],
+  C:[['我会主动确认对方是否真的愿意'],['事后复盘对我们很重要'],['我觉得沟通比默契更可靠'],['我会在开始前和对方讨论期待'],['我能坦然说出自己的需求'],['我会注意对方的非语言信号'],['我认为同意可以随时撤回'],['我会把担心的事提前说出来'],['我能区分「沉默」和「同意」'],['我会在关系里建立固定的沟通习惯']],
+  A:[['我需要关系里有明确的退出机制'],['被拒绝时我会怀疑自己'],['我需要事后被安抚和确认'],['关系不确定时我会焦虑'],['我需要对方明确表达在乎'],['被冷落会让我不安'],['我担心自己做得不够好'],['关系里的模糊地带让我不舒服'],['我需要一个可以随时退出的信号'],['我需要对方在我脆弱时留下来']]
+};
+const FIXED_15_DIMS = [
+  ...BANK.D.slice(0,3).map(t=>({dim:'D',text:t[0]})), ...BANK.S.slice(0,3).map(t=>({dim:'S',text:t[0]})),
+  ...BANK.X.slice(0,2).map(t=>({dim:'X',text:t[0]})), ...BANK.B.slice(0,3).map(t=>({dim:'B',text:t[0]})),
+  ...BANK.C.slice(0,2).map(t=>({dim:'C',text:t[0]})), ...BANK.A.slice(0,2).map(t=>({dim:'A',text:t[0]}))
+];
+
+/* 03 十二维哲学 */
+const PHILO_DIMS = [{key:'斯多葛',name:'斯多葛主义'},{key:'存在',name:'存在主义'},{key:'虚无',name:'虚无主义'},{key:'功利',name:'功利主义'},{key:'犬儒',name:'犬儒主义'},{key:'享乐',name:'享乐主义'},{key:'悲观',name:'悲观主义'},{key:'道家',name:'道家自然'},{key:'儒家',name:'儒家责任'},{key:'荒诞',name:'荒诞主义'},{key:'实用',name:'实用主义'},{key:'理性',name:'理性主义'}];
+const PHILO_BANK = {
+  斯多葛:[['我清楚哪些事在我控制范围内，哪些不在'],['事情出错时，我第一反应是调整自己而不是抱怨环境'],['我不让情绪替我做决定'],['我接受无法改变的事，把力气花在能改变的事上']],
+  存在:[['人生的意义是我自己赋予的，不是现成的'],['我必须为自己的每一个选择负责'],['我害怕的不是失败，而是从未真正选择过'],['自由让我焦虑，但也让我成为自己']],
+  虚无:[['我不太相信有什么终极意义'],['很多事情想深了，其实没有答案'],['我不太容易被宏大叙事打动'],['把一切看空之后，我反而觉得轻松']],
+  功利:[['我会用结果来衡量一个决定对不对'],['让更多人受益，比让少数人感动更重要'],['我倾向于计算成本和收益，而不是凭感觉'],['如果一件事整体上利大于弊，我愿意做']],
+  犬儒:[['我对社会推崇的东西本能地保持怀疑'],['我习惯用冷眼看待别人的热情'],['与其参与，不如退一步旁观'],['我宁可自己过得简单，也不想被规则绑住']],
+  享乐:[['当下的快乐比遥远的承诺更真实'],['我愿意为了享受今天而少规划明天'],['感官的愉悦对我很重要'],['如果一件事让我现在不舒服，我很难坚持']],
+  悲观:[['我习惯先想到最坏的结果'],['我不太相信事情会自动变好'],['对人性，我持保留态度'],['我宁愿不期待，也不想失望']],
+  道家:[['我更愿意顺应事情本来的节奏，而不是硬推'],['无为而治，有时比用力更有效'],['我不太喜欢和人争'],['自然的状态比刻意经营更让我舒服']],
+  儒家:[['我对身边的人有明确的责任感'],['做人比做事更重要'],['我会在意自己的行为是否符合「应该」'],['关系里的秩序和分寸对我很重要']],
+  荒诞:[['世界没有意义，但我还是可以笑着活下去'],['明知无解，我依然愿意投入'],['荒诞感让我清醒，而不是让我崩溃'],['我能在「没有答案」里继续生活']],
+  实用:[['一个想法有没有用，比它对不对更重要'],['我更关心怎么解决问题，而不是怎么解释它'],['理论必须能落地，我才愿意认真对待'],['我倾向于选「能行得通」的那条路']],
+  理性:[['我相信逻辑和推理能带人接近真相'],['情绪会干扰判断，我尽量把它放在一边'],['我习惯先把事情想清楚再行动'],['我更容易被论证说服，而不是被感染']]
+};
+const PHILO_INFO = {
+  斯多葛:{short:'接受不可控，专注于可控',long:'你把力气花在能改变的事情上，对无法控制的部分保持克制。这不是冷漠，而是一种清醒的自我管理。',advice:'别把「控制情绪」变成「压抑情绪」，允许自己偶尔不理性。'},
+  存在:{short:'意义由自己赋予，选择即责任',long:'你不相信现成的答案，更愿意自己赋予意义。自由让你焦虑，但也让你成为自己。',advice:'选择本身没有对错，但逃避选择也是一种选择。'},
+  虚无:{short:'一切终将消解，但可以先松一口气',long:'你不太容易被宏大叙事打动，看空之后反而轻松。',advice:'虚无可以是起点，不必是终点。'},
+  功利:{short:'以结果和整体福祉衡量对错',long:'你习惯计算成本和收益，倾向于让更多人受益的选择。',advice:'别把人完全当成数字。'},
+  犬儒:{short:'冷眼旁观，怀疑一切被推崇的东西',long:'你习惯退一步看，不轻易被热情裹挟。',advice:'怀疑是保护，但别让它变成拒绝连接的墙。'},
+  享乐:{short:'当下的快乐比遥远的承诺更真实',long:'你相信此刻的感受，不愿意为了未来牺牲今天。',advice:'有些快乐需要一点延迟才能到来。'},
+  悲观:{short:'先想到最坏，是一种自我保护',long:'你不太相信事情会自动变好，习惯提前准备。',advice:'悲观让你清醒，但别让它替你提前放弃。'},
+  道家:{short:'顺应自然，无为而治',long:'你不喜欢硬推，更愿意顺着事情本来的节奏走。',advice:'该表达的时候，还是要开口。'},
+  儒家:{short:'责任、分寸、关系里的秩序',long:'你在意自己在关系里的位置，也愿意为身边的人承担。',advice:'别把责任全扛在自己身上。'},
+  荒诞:{short:'明知无解，依然笑着投入',long:'你看见世界的无意义，但没有因此停下。',advice:'荒诞不是放弃的理由，而是继续的理由。'},
+  实用:{short:'有用比正确更重要',long:'你关心怎么解决问题，而不是怎么解释它。',advice:'有些问题需要先想清楚「为什么」。'},
+  理性:{short:'逻辑和推理是接近真相的路径',long:'你习惯先想清楚再行动，更相信论证而不是感染。',advice:'别把情绪当成故障。'}
+};
+
+/* 04 十二系 */
+const TWELVE_DIMS = [{key:'重力',name:'重力系'},{key:'轻浮',name:'轻浮系'},{key:'依赖',name:'依赖系'},{key:'浮力',name:'浮力系'},{key:'守护',name:'守护系'},{key:'电波',name:'电波系'},{key:'地雷',name:'地雷系'},{key:'月光',name:'月光系'},{key:'清醒',name:'清醒系'},{key:'郁娇',name:'郁娇系'},{key:'深海',name:'深海系'},{key:'傲沉',name:'傲沉系'}];
+const TWELVE_BANK = {
+  重力:[['一旦认定一个人，我就会把对方纳入未来的规划'],['我需要关系里有明确的承诺和专属感'],['对方回复变慢时，我会开始怀疑自己是不是不重要'],['我很难接受关系里的模糊状态'],['我会因为太在意而独自承担很多压力']],
+  轻浮:[['我更享受当下，不太想太远的未来'],['关系让我感到沉重时，我会本能地想逃'],['我很会营造轻松愉快的氛围'],['我害怕沉重的承诺，但不是不在乎'],['我倾向于保持一点距离来保护自己']],
+  依赖:[['对方回复的快慢会直接影响我的情绪'],['我需要对方反复明确地表达在乎'],['我很容易把重心放在对方身上'],['没有回应的等待会让我非常不安'],['我常常担心自己是不是太黏人了']],
+  浮力:[['我喜欢关系里留有松弛的空间'],['靠得太近时，我会想浮起来一点'],['我不喜欢查岗、追问和捆绑'],['我可以在亲近的同时保持独立'],['被要求「必须怎样」会让我想后退']],
+  守护:[['我会下意识优先照顾对方的感受'],['看到对方脆弱时，我会想挡在前面'],['被对方需要会让我觉得自己有价值'],['我习惯默默扛下关系里的重量'],['我很少主动说出自己也需要被照顾']],
+  电波:[['我只有遇到同频的人才会真正打开'],['我的想法和节奏经常和别人不太一样'],['我不太需要向外人解释我的感情'],['我表达心意的方式笨拙但很真心'],['接不上我频率的人会觉得我很难懂']],
+  地雷:[['我平时很平和，但有些点一碰就会炸'],['被越界时，我的情绪会来得很快'],['我需要对方靠近前先反复确认'],['我表面没事，心里可能已经记下了'],['我事后会后悔自己反应太大']],
+  月光:[['我能温柔地照亮别人，但很难被完全握住'],['对方要求完全占有时，我会后退'],['我觉得适度的距离让关系更舒服'],['我的陪伴是清淡而绵长的'],['我容易被误解成不够热烈']],
+  清醒:[['心动是真的，但我不会让心动接管方向盘'],['我随时保留抽身的能力'],['我需要关系里守住自己的底线'],['我很难毫无保留地沉沦'],['我容易被说「防备太重」']],
+  郁娇:[['我渴望被理解，又怕自己成为负担'],['我习惯说「我没事」，然后自己消化'],['我一边毫不犹豫地爱，一边恐惧没有边界'],['我很少主动求助'],['我的低落常常闷在心里等对方发现']],
+  深海:[['我的真实情绪藏得很深，不轻易交底'],['我需要很长时间才愿意敞开自己'],['我外表平静，内心其实想法很多'],['我习惯自己消化，不轻易倾诉'],['我的沉默常被误认为不在乎']],
+  傲沉:[['我嘴硬，越在意越说不出口'],['我害怕真心说出来会变成对方的为难'],['我外表冷淡，私下其实会反复内耗'],['我习惯用「无所谓」掩饰在乎'],['我先说出口的永远是不在乎']]
+};
+const FIXED_20_TWELVE = (function(){ const keys=Object.keys(TWELVE_BANK); const picked=[]; keys.forEach(k=>picked.push({dim:k,text:TWELVE_BANK[k][0][0]})); keys.slice(0,8).forEach(k=>picked.push({dim:k,text:TWELVE_BANK[k][1][0]})); return picked; })();
+const TWELVE_INFO = {
+  重力:{short:'一旦认定，就想把对方纳入自己的轨道',long:'你不是想要束缚，只是本能把重心交给对方。你重视承诺、稳定和专属感，情感投入很深。',misread:'容易被误读成控制欲强、爱得太沉。',advice:'把「我在乎」和「我需要空间」分开说。'},
+  轻浮:{short:'昨天太重，明天太远，只想要此刻',long:'你擅长轻松地释放好感，享受当下的愉快氛围。你不是不在乎，只是本能回避沉重的承诺。',misread:'容易被贴上「不够认真」的标签。',advice:'在关键节点告诉对方：我不是不在，只是慢一点。'},
+  依赖:{short:'需要明确的偏爱和持续回应',long:'你的安全感较多依附于对方。回复的快慢、态度的冷热，都很容易牵动你的情绪。',misread:'容易被说「太黏」「想太多」。',advice:'把需求具体化。'},
+  浮力:{short:'可以靠近，也随时允许彼此浮起来',long:'你喜欢松弛的相处方式。不捆绑、不追问、不查岗。',misread:'松弛常被解读成「没那么喜欢」。',advice:'给对方一个「我只是需要浮一会儿」的信号。'},
+  守护:{short:'接住对方脆弱，也默默承担关系重量',long:'你习惯优先照顾伴侣，主动扛事，享受被需要的感觉。但你也常常忘了，自己也需要被照顾。',misread:'容易被当成「什么都能扛」。',advice:'偶尔把「我也需要」说出口。'},
+  电波:{short:'只对特定对象频率同步，笨拙却真心',long:'你的信号只在二人之间流转。你只对同频的人打开，表达方式笨拙但真心。',misread:'旁人看不懂你的交流方式。',advice:'同时给接不上的人一点翻译。'},
+  地雷:{short:'边界易碎，靠近前先反复确认',long:'你大多时候平和安稳，但心底藏着不能碰的雷区。',misread:'骤然的爆发容易被贴上「脾气差」。',advice:'把雷区提前标出来。'},
+  月光:{short:'温柔照亮别人，却很难被完整握住',long:'你的喜欢像夜里的月光，柔和却不灼烧。但你也需要适度距离。',misread:'清淡温柔常被误读成不够热烈。',advice:'让对方知道：月光不是不在，只是不能装进口袋。'},
+  清醒:{short:'心动可以，但不让心动接管方向盘',long:'你喜欢你是真心的，但自我永远不会让位。',misread:'容易被解读成防备太重。',advice:'偶尔让对方看见你克制的背后也有温度。'},
+  郁娇:{short:'一边毫不犹豫爱，一边恐惧无边无际',long:'你内心压抑敏感，渴望被理解，又害怕成为别人的负担。',misread:'别扭的沉默常被当成莫名闹脾气。',advice:'把「我没事」换成「我现在不太好，陪着我就行」。'},
+  深海:{short:'情绪沉在静海之下，很久才有人抵达',long:'你外表平静内敛，真实情绪深埋心底。你不轻易交底，需要很长时间才愿意敞开。',misread:'沉默的深情容易被误认为平淡无感。',advice:'偶尔浮上来换口气。'},
+  傲沉:{short:'嘴硬别扭，害怕真心成为为难',long:'你外表摆出高傲冷淡的姿态，独自私下沦陷心动。',misread:'口是心非容易被误会成真的毫不在乎。',advice:'把「无所谓」换成「其实我在意」。'}
+};
+
+/* 05 七宗罪七美德 */
+const VAVS_DIMS = [{key:'傲慢',name:'傲慢'},{key:'嫉妒',name:'嫉妒'},{key:'暴怒',name:'暴怒'},{key:'懒惰',name:'懒惰'},{key:'贪婪',name:'贪婪'},{key:'暴食',name:'暴食'},{key:'色欲',name:'色欲'},{key:'谦卑',name:'谦卑'},{key:'仁爱',name:'仁爱'},{key:'耐心',name:'耐心'},{key:'勤勉',name:'勤勉'},{key:'慷慨',name:'慷慨'},{key:'节制',name:'节制'},{key:'贞洁',name:'贞洁'}];
+const VAVS_BANK = {
+  傲慢:[['我不太愿意承认自己错了'],['我觉得自己比大多数人更懂某些事'],['别人给我提意见时，我第一反应是反驳'],['我很难开口说「我需要帮忙」'],['我倾向于认为自己的判断比别人的更靠谱']],
+  嫉妒:[['看到别人比我好，我会不舒服很久'],['我经常拿自己和身边的人比较'],['别人得到我想要的，我会在心里过不去'],['我很难真心为别人的好运高兴'],['我会留意谁比我更受重视']],
+  暴怒:[['被冒犯时，我的火气来得很快'],['我很容易被小事激怒'],['生气时我会说一些事后后悔的话'],['我很难在情绪上头时先停下来'],['别人做事拖沓会让我很不耐烦']],
+  懒惰:[['我经常把重要的事拖到最后一刻'],['我知道该做什么，但就是不想动'],['我宁愿躺着也不愿起身处理事情'],['我很容易被手机或无关的事带走注意力'],['我常常想「明天再说」']],
+  贪婪:[['我想要的东西总是比现在拥有的多'],['看到好的资源，我会想先拿到手'],['我很难对「够了」感到满足'],['我愿意为了更多而冒一点险'],['我总觉得别人拥有的比我多']],
+  暴食:[['我心情不好时会想吃东西'],['我很难在好吃的东西面前停下来'],['我经常吃到撑才后悔'],['我对零食或甜食有很强的依赖'],['我吃东西常常不是因为饿']],
+  色欲:[['我容易被好看的人吸引注意力'],['我对感官享受有比较强的渴望'],['我有时会同时被好几个人吸引'],['我愿意为了心动而冒一点险'],['我对亲密关系的期待比表面看起来更高']],
+  谦卑:[['我愿意承认自己不懂的事'],['别人指出我的问题时，我会认真听'],['我不介意在团队里做辅助的角色'],['我觉得自己有很多需要学习的地方'],['我不会因为一点成绩就觉得自己了不起']],
+  仁爱:[['别人难过时，我会想主动关心'],['我愿意为朋友花时间帮忙'],['我见不得别人被冷落'],['我会记得别人对我的好，并想回报'],['我对陌生人也会保持基本的善意']],
+  耐心:[['事情不顺时，我能等一等再反应'],['我愿意花时间听别人把话说完'],['我不太会因为一次失败就急躁'],['我能忍受过程里的不确定'],['排队或等待时，我通常不会烦躁']],
+  勤勉:[['我会把该做的事按时做完'],['我习惯提前准备，而不是临时抱佛脚'],['我能在一件事上持续投入'],['我不太需要别人催我'],['我对自己有基本的自律要求']],
+  慷慨:[['我愿意分享自己拥有的东西'],['别人需要帮助时，我通常不会吝啬'],['我不太计较谁付出得多'],['我愿意花时间或精力在别人身上'],['我觉得分享比独占更舒服']],
+  节制:[['我能控制自己不过量'],['我知道什么时候该停下来'],['我能在想要和需要之间做区分'],['我不会让一时的欲望替我做决定'],['我对自己有基本的约束']],
+  贞洁:[['我对关系里的忠诚看得很重'],['我不太会同时和多人保持暧昧'],['我宁愿慢一点，也不愿随便开始'],['我在亲密关系里有自己的底线'],['我尊重对方和自己的边界']]
+};
+const VAVS_INFO = {
+  傲慢:{short:'很难低头，也不太愿意示弱',long:'你对自己有很高的要求，也很难接受自己需要别人。示弱对你来说比失败更难。',advice:'承认自己不懂，不会让你变小。'},
+  嫉妒:{short:'别人的好，会刺痛你',long:'你很容易看见别人拥有的，然后拿来对照自己。这种比较让你很难真正放松。',advice:'把注意力从「他有什么」移回「我想要什么」。'},
+  暴怒:{short:'火气来得快，也走得快',long:'你被冒犯时反应很直接，情绪上来得很快。事后你常常会后悔。',advice:'在发火前给自己三秒钟。'},
+  懒惰:{short:'知道该做，但不想动',long:'你不是没有能力，而是启动很难。拖延背后常常是害怕或疲惫。',advice:'先做五分钟，不用做完全部。'},
+  贪婪:{short:'总觉得还不够',long:'你很难对「够了」感到满足，总想要更多。这让你有动力，也让你很难停下来享受。',advice:'偶尔清点一下你已经拥有的。'},
+  暴食:{short:'用吃来安抚情绪',long:'你和食物的关系不只是饿，还有情绪。吃东西常常是一种安慰。',advice:'试着分辨「饿」和「需要被安抚」。'},
+  色欲:{short:'对心动和感官很敏感',long:'你容易被吸引，也愿意为心动冒险。这不是缺点，但需要一点清醒。',advice:'心动可以，但别让心动替你做决定。'},
+  谦卑:{short:'愿意承认自己不懂',long:'你不怕示弱，也愿意听别人指出问题。这种开放让你比看起来更有力量。',advice:'谦卑不是贬低自己，是给自己留空间。'},
+  仁爱:{short:'见不得别人被冷落',long:'你愿意主动关心别人，也会记得别人对你的好。你的善意是日常的，不是表演的。',advice:'关心别人的同时，也记得自己也需要被关心。'},
+  耐心:{short:'能等，也能忍住不立刻反应',long:'你不容易被急躁带走，能忍受过程里的不确定。',advice:'耐心很珍贵，但别让它变成一味忍耐。'},
+  勤勉:{short:'该做的事，你会做完',long:'你不需要别人催，能在一件事上持续投入。你的自律是安静的。',advice:'勤勉很好，但休息不是偷懒。'},
+  慷慨:{short:'愿意分享，不太计较',long:'你不吝啬时间、精力或东西，觉得分享比独占更舒服。',advice:'慷慨的前提是自己有余量。'},
+  节制:{short:'知道什么时候该停',long:'你能在想要和需要之间做区分，不让一时的欲望替你做决定。',advice:'节制是自由，不是压抑。'},
+  贞洁:{short:'忠诚和边界看得很重',long:'你在关系里有自己的底线，不愿意随便开始，也不愿意含糊。',advice:'底线清楚很好，但别让它变成围墙。'}
+};
+
+/* 06 动物塑 */
+const ANIMAL_DIMS = [{key:'猫',name:'猫'},{key:'狗',name:'狗'},{key:'鸟',name:'鸟'},{key:'鲸鱼',name:'鲸鱼'},{key:'蝴蝶',name:'蝴蝶'},{key:'豹子',name:'豹子'}];
+const ANIMAL_BANK = {
+  猫:[
+    {text:'周末没有安排，你最想怎么过？',a:'窝在舒服的角落，谁也别来管我',b:'出门走走，看看有什么新鲜事',aKey:'猫',bKey:'狗'},
+    {text:'有人靠你太近时，你的本能反应是：',a:'先退半步，留点空间',b:'不介意，甚至觉得挺暖',aKey:'猫',bKey:'狗'},
+    {text:'你更喜欢的相处模式是：',a:'各自独立，想见的时候自然会见',b:'经常一起，分享日常的每一件小事',aKey:'猫',bKey:'狗'},
+    {text:'被人误解时，你通常：',a:'懒得解释，懂的人自然懂',b:'会想办法说清楚，不想被误会',aKey:'猫',bKey:'狗'},
+    {text:'你更看重关系里的：',a:'自由和边界',b:'忠诚和陪伴',aKey:'猫',bKey:'狗'},
+    {text:'如果一整天没人联系你，你会：',a:'觉得挺自在，刚好做自己的事',b:'会有点空，想找人说说话',aKey:'猫',bKey:'狗'},
+    {text:'你更容易被哪种人吸引？',a:'若即若离、有自己世界的人',b:'热情坦率、把喜欢说出口的人',aKey:'猫',bKey:'狗'},
+    {text:'你的情绪通常：',a:'藏在心里，只给少数人看',b:'写在脸上，藏不住',aKey:'猫',bKey:'狗'}
+  ],
+  狗:[
+    {text:'朋友需要帮忙时，你通常：',a:'放下自己的事也会去',b:'看情况，先顾好自己',aKey:'狗',bKey:'猫'},
+    {text:'你更喜欢的团队角色是：',a:'配合大家，让事情顺利',b:'自己主导，按自己的想法来',aKey:'狗',bKey:'豹子'},
+    {text:'被人信任时，你的感觉是：',a:'很珍贵，会想对得起这份信任',b:'有点压力，怕辜负',aKey:'狗',bKey:'猫'},
+    {text:'你表达在乎的方式更接近：',a:'直接说、直接做',b:'默默观察，找合适时机',aKey:'狗',bKey:'猫'},
+    {text:'你更害怕的是：',a:'被重要的人冷落',b:'被绑得太紧、失去自由',aKey:'狗',bKey:'猫'},
+    {text:'到一个新环境，你通常会：',a:'先找可以一起行动的人',b:'先自己看看情况',aKey:'狗',bKey:'猫'},
+    {text:'你更喜欢的关系节奏是：',a:'稳定、可预期、每天都有联系',b:'有距离、有呼吸、不必时刻在线',aKey:'狗',bKey:'猫'},
+    {text:'别人对你的评价里，你更希望听到：',a:'靠谱、忠诚',b:'酷、有自己',aKey:'狗',bKey:'豹子'}
+  ],
+  鸟:[
+    {text:'你更向往的生活状态是：',a:'自由来去，不被固定在一个地方',b:'安稳扎根，有一块自己的领地',aKey:'鸟',bKey:'猫'},
+    {text:'看到远方时，你的第一反应是：',a:'想飞过去看看',b:'先确认脚下稳不稳',aKey:'鸟',bKey:'豹子'},
+    {text:'你更喜欢的交流方式是：',a:'轻松、跳跃、想到什么说什么',b:'安静、深沉、说重点',aKey:'鸟',bKey:'鲸鱼'},
+    {text:'如果被困在一个地方太久，你会：',a:'明显焦躁，想找出口',b:'慢慢适应，在哪都能过',aKey:'鸟',bKey:'猫'},
+    {text:'你更擅长：',a:'快速适应新环境',b:'长期守住一个位置',aKey:'鸟',bKey:'豹子'},
+    {text:'你更在意的是：',a:'有没有选择权',b:'有没有安全感',aKey:'鸟',bKey:'猫'},
+    {text:'你的情绪更像：',a:'一阵风，来得快去得快',b:'深海，表面平静下面很厚',aKey:'鸟',bKey:'鲸鱼'},
+    {text:'别人说你「抓不住」时，你：',a:'觉得这是事实，也不打算改',b:'会反思是不是该稳定一点',aKey:'鸟',bKey:'狗'}
+  ],
+  鲸鱼:[
+    {text:'你更享受哪种状态？',a:'一个人沉在自己的世界里很久',b:'和一群人热热闹闹待着',aKey:'鲸鱼',bKey:'狗'},
+    {text:'你更看重的是：',a:'深度和意义',b:'轻松和好玩',aKey:'鲸鱼',bKey:'蝴蝶'},
+    {text:'遇到难过的事，你通常：',a:'自己消化，不轻易让人看见',b:'找人说，说出来会好很多',aKey:'鲸鱼',bKey:'狗'},
+    {text:'你更喜欢的聊天内容是：',a:'那些很大、很远、说不清的问题',b:'眼前的事、具体的乐子',aKey:'鲸鱼',bKey:'蝴蝶'},
+    {text:'你更容易被什么打动？',a:'安静的陪伴和长久的理解',b:'热烈的表达和即时的回应',aKey:'鲸鱼',bKey:'狗'},
+    {text:'在人群里，你更常是：',a:'那个听得多、说得少的人',b:'那个带节奏、制造气氛的人',aKey:'鲸鱼',bKey:'蝴蝶'},
+    {text:'你更害怕的是：',a:'自己的深层情绪没人接得住',b:'被忽略、不被看见',aKey:'鲸鱼',bKey:'蝴蝶'},
+    {text:'你做决定时更依赖：',a:'内在的直觉和价值观',b:'外部的反馈和当下的感受',aKey:'鲸鱼',bKey:'蝴蝶'}
+  ],
+  蝴蝶:[
+    {text:'你更喜欢的日常是：',a:'新鲜、变化、每天有点不一样',b:'稳定、安静、重复也没关系',aKey:'蝴蝶',bKey:'鲸鱼'},
+    {text:'看到好看的东西，你通常：',a:'被吸引，想靠近看看',b:'欣赏一下，然后继续走',aKey:'蝴蝶',bKey:'豹子'},
+    {text:'你更愿意把精力花在：',a:'体验和感受',b:'目标和结果',aKey:'蝴蝶',bKey:'豹子'},
+    {text:'你的注意力通常：',a:'容易被新东西带走',b:'能长时间钉在一件事上',aKey:'蝴蝶',bKey:'豹子'},
+    {text:'你更享受哪种关系？',a:'轻盈、浪漫、有心动感',b:'厚重、可靠、有承诺感',aKey:'蝴蝶',bKey:'鲸鱼'},
+    {text:'你更害怕的是：',a:'生活变得无聊、重复',b:'生活变得失控、没有安全感',aKey:'蝴蝶',bKey:'猫'},
+    {text:'别人觉得你：',a:'灵动、有点难捉摸',b:'沉稳、让人安心',aKey:'蝴蝶',bKey:'鲸鱼'},
+    {text:'你更容易被哪种人吸引？',a:'有趣、会制造惊喜的人',b:'深沉、能接住你情绪的人',aKey:'蝴蝶',bKey:'鲸鱼'}
+  ],
+  豹子:[
+    {text:'面对一个目标，你更倾向：',a:'锁定它，全力拿下',b:'看看再说，不急着动',aKey:'豹子',bKey:'猫'},
+    {text:'你更喜欢的节奏是：',a:'快、准、有冲击力',b:'慢、稳、不慌不忙',aKey:'豹子',bKey:'鲸鱼'},
+    {text:'你更在意的是：',a:'掌控感和效率',b:'舒适感和自由',aKey:'豹子',bKey:'猫'},
+    {text:'遇到竞争时，你：',a:'兴奋，想赢',b:'能避就避，不想耗',aKey:'豹子',bKey:'猫'},
+    {text:'你更害怕的是：',a:'失去主动权',b:'被束缚、没有空间',aKey:'豹子',bKey:'猫'},
+    {text:'你更欣赏自己的：',a:'行动力和决断',b:'松弛感和随性',aKey:'豹子',bKey:'猫'},
+    {text:'在关系里，你更倾向：',a:'主动推进，明确方向',b:'自然发展，不强求',aKey:'豹子',bKey:'蝴蝶'},
+    {text:'你更受不了的是：',a:'拖泥带水、没有结果',b:'一成不变、毫无惊喜',aKey:'豹子',bKey:'蝴蝶'}
+  ]
+};
+const FIXED_24_ANIMAL = (function(){ const p=[]; Object.keys(ANIMAL_BANK).forEach(k=>ANIMAL_BANK[k].slice(0,4).forEach(i=>p.push({dim:k,...i}))); return p; })();
+const ALL_48_ANIMAL = (function(){ const p=[]; Object.keys(ANIMAL_BANK).forEach(k=>ANIMAL_BANK[k].forEach(i=>p.push({dim:k,...i}))); return p; })();
+const ANIMAL_INFO = {
+  猫:{short:'独立、有边界、若即若离',long:'你像猫，需要自己的空间，不轻易把全部交给别人。你的信任很珍贵，只给少数人。',advice:'把「我需要空间」和「我不在乎」区分开。'},
+  狗:{short:'忠诚、热情、直球',long:'你喜欢一个人就全给，直球、黏人、忠诚，毫不掩饰。',advice:'直球很好，也留意对方是否接得住。'},
+  鸟:{short:'自由、轻盈、不被固定',long:'你向往来去自如，不喜欢被绑在一个地方。',advice:'重要的人值得你偶尔停下来报个平安。'},
+  鲸鱼:{short:'深沉、内敛、重意义',long:'你的情绪沉在很深的地方，不轻易浮上来。',advice:'偶尔浮上来换口气。'},
+  蝴蝶:{short:'灵动、变化、重体验',long:'你被新鲜和美感吸引，注意力容易飞走，但也因此充满灵气。',advice:'给重要的事留一点「停下来」的时间。'},
+  豹子:{short:'目标感、行动力、掌控',long:'你锁定目标就会全力推进，喜欢效率和掌控感。',advice:'知道什么时候出击、什么时候收爪。'}
+};
+
+/* 07 品种 */
+const BREED_DIMS = [{key:'社交',name:'社交性'},{key:'探索',name:'探索性'},{key:'独立',name:'独立性'},{key:'适应',name:'适应性'}];
+const BREED_BANK = {
+  社交:[
+    {text:'到了一个全是陌生人的聚会，你会：',a:'很快找到人聊起来',b:'先观察，等别人来搭话',aKey:'高',bKey:'低'},
+    {text:'你更喜欢的周末是：',a:'和一群朋友热热闹闹',b:'和一两个熟人安静待着',aKey:'高',bKey:'低'},
+    {text:'别人不主动联系你时，你会：',a:'主动去找他们',b:'等他们想起来再说',aKey:'高',bKey:'低'},
+    {text:'你更容易在哪种场合充电？',a:'和人待在一起',b:'一个人待着',aKey:'高',bKey:'低'},
+    {text:'在群聊里，你更常是：',a:'发起话题、接话很活跃的人',b:'潜水看大家聊的人',aKey:'高',bKey:'低'},
+    {text:'认识新朋友后，你通常会：',a:'主动约下一次见面',b:'等缘分，不刻意推进',aKey:'高',bKey:'低'},
+    {text:'面对一个新团队，你通常：',a:'很快融入，先建立关系',b:'先做事，关系慢慢来',aKey:'高',bKey:'低'},
+    {text:'你更希望关系里：',a:'经常互动、分享日常',b:'各自忙，有空再聚',aKey:'高',bKey:'低'}
+  ],
+  探索:[
+    {text:'看到一条没走过的小路，你会：',a:'想拐进去看看',b:'还是走熟悉的那条',aKey:'高',bKey:'低'},
+    {text:'你更喜欢的旅行方式是：',a:'不做攻略，到了再说',b:'行程明确，按计划走',aKey:'高',bKey:'低'},
+    {text:'面对没尝试过的东西，你通常：',a:'先试了再说',b:'先了解清楚再决定',aKey:'高',bKey:'低'},
+    {text:'你更容易被什么吸引？',a:'新鲜、未知、变化',b:'稳定、熟悉、可预期',aKey:'高',bKey:'低'},
+    {text:'点餐时，你更愿意：',a:'试试没吃过、甚至看不太懂的菜名',b:'点熟悉的那几样',aKey:'高',bKey:'低'},
+    {text:'突然有人提议来一场短途出走，你：',a:'马上查路线，说走就走',b:'先算了，改天再说',aKey:'高',bKey:'低'},
+    {text:'如果日常突然多出一小时空闲，你会：',a:'找点没做过的事',b:'做点熟悉放松的事',aKey:'高',bKey:'低'},
+    {text:'你更喜欢的节奏是：',a:'常有变化，不重复',b:'固定规律，安心',aKey:'高',bKey:'低'}
+  ],
+  独立:[
+    {text:'遇到难题时，你第一反应是：',a:'自己想办法解决',b:'找人商量、听听意见',aKey:'高',bKey:'低'},
+    {text:'你更享受哪种状态？',a:'一个人也能过得很好',b:'有人陪着会更有底气',aKey:'高',bKey:'低'},
+    {text:'做重要决定时，你通常：',a:'自己拍板，不太需要别人点头',b:'会反复确认，需要支持',aKey:'高',bKey:'低'},
+    {text:'你更受不了的是：',a:'被人管太多',b:'没人管、没人问',aKey:'高',bKey:'低'},
+    {text:'心情很低的时候，你更倾向：',a:'自己消化，不轻易说出来',b:'找人倾诉，被安慰会好很多',aKey:'高',bKey:'低'},
+    {text:'对方一天没联系你，你会：',a:'忙自己的，不太受影响',b:'有点不安，想确认一下',aKey:'高',bKey:'低'},
+    {text:'在关系里，你更希望：',a:'彼此留空间',b:'高度参与对方的生活',aKey:'高',bKey:'低'},
+    {text:'你一个人吃饭、看电影、逛街时：',a:'挺自在的',b:'还是希望有人一起',aKey:'高',bKey:'低'}
+  ],
+  适应:[
+    {text:'计划突然被打乱，你：',a:'很快调整，换条路走',b:'会有点烦，需要时间缓',aKey:'高',bKey:'低'},
+    {text:'换到一个新环境，你通常：',a:'几天就能习惯',b:'要花比较久才放松',aKey:'高',bKey:'低'},
+    {text:'面对突发状况，你更倾向：',a:'先处理，边做边看',b:'先想清楚，再行动',aKey:'高',bKey:'低'},
+    {text:'你更喜欢的居住状态是：',a:'灵活，说走就走',b:'安稳，不想总变',aKey:'高',bKey:'低'},
+    {text:'旅行中遇到临时封路，你：',a:'当场换一条路线继续走',b:'有点烦，需要缓一缓',aKey:'高',bKey:'低'},
+    {text:'换了新作息或新环境，你通常：',a:'几天就能调整过来',b:'要很久才适应',aKey:'高',bKey:'低'},
+    {text:'别人临时改主意时，你：',a:'无所谓，跟着变就行',b:'会有点不快，不喜欢变',aKey:'高',bKey:'低'},
+    {text:'你更相信自己：',a:'到哪都能活下去',b:'需要一个稳定的底座',aKey:'高',bKey:'低'}
+  ]
+};
+const FIXED_24_BREED = (function(){ const p=[]; BREED_DIMS.forEach(d=>BREED_BANK[d.key].slice(0,6).forEach(i=>p.push({dim:d.key,...i}))); return p; })();
+const BREED_MAP = {
+  猫:[
+    {name:'布偶猫',profile:{社交:70,探索:30,独立:20,适应:60},desc:'温柔黏人，像小狗一样的猫。需要被确认、被回应，适应力不错，但不太爱冒险。'},
+    {name:'虎斑猫',profile:{社交:50,探索:70,独立:60,适应:70},desc:'有街头智慧，好奇、活跃、生存能力强。既能自己玩，也能跟人互动。'},
+    {name:'田园猫',profile:{社交:40,探索:50,独立:70,适应:80},desc:'皮实、独立、适应力极强。不挑环境，也不怎么黏人，但熟了之后很稳。'},
+    {name:'暹罗猫',profile:{社交:90,探索:60,独立:10,适应:50},desc:'话多、存在感强、极度黏人。需要大量互动，受不了被冷落。'}
+  ],
+  狗:[
+    {name:'金毛',profile:{社交:90,探索:50,独立:30,适应:70},desc:'温顺、友善、喜欢和人待在一起。情绪稳定，是那种「谁都能处」的类型。'},
+    {name:'边牧',profile:{社交:60,探索:80,独立:50,适应:70},desc:'聪明、爱动脑、需要事情做。喜欢有挑战的环境，闲下来反而难受。'},
+    {name:'哈士奇',profile:{社交:70,探索:90,独立:40,适应:60},desc:'精力旺盛、爱折腾、不按常理出牌。需要自由和新鲜感，不喜欢被管太死。'},
+    {name:'泰迪',profile:{社交:80,探索:40,独立:20,适应:50},desc:'黏人、敏感、需要关注。小体型大能量，容易不安，需要稳定的回应。'}
+  ],
+  鸟:[
+    {name:'鹦鹉',profile:{社交:90,探索:70,独立:20,适应:60},desc:'话多、互动感强、存在感拉满。需要被看见、被回应。'},
+    {name:'鹰',profile:{社交:20,探索:80,独立:90,适应:70},desc:'独来独往、目标明确、视野开阔。不需要太多陪伴，自己就能飞。'},
+    {name:'鸽子',profile:{社交:60,探索:40,独立:50,适应:80},desc:'温和、合群、适应力强。不争不抢，在哪都能过。'},
+    {name:'猫头鹰',profile:{社交:20,探索:50,独立:80,适应:50},desc:'安静、观察力强、活在自己的节奏里。不喜欢热闹，但脑子一直在转。'}
+  ],
+  鲸鱼:[
+    {name:'蓝鲸',profile:{社交:30,探索:50,独立:70,适应:60},desc:'巨大、沉静、独来独往。不常出现，但存在感极强。'},
+    {name:'虎鲸',profile:{社交:80,探索:70,独立:40,适应:70},desc:'聪明、群体性强、有策略。既能融入集体，又能保持自己的判断。'},
+    {name:'抹香鲸',profile:{社交:20,探索:60,独立:90,适应:50},desc:'深海独行者，能潜到很深的地方。不需要太多社交，但内心世界很厚。'},
+    {name:'座头鲸',profile:{社交:70,探索:60,独立:40,适应:60},desc:'会唱歌、有迁徙的浪漫。温和、有表达欲，也愿意靠近同类。'}
+  ],
+  蝴蝶:[
+    {name:'凤蝶',profile:{社交:60,探索:80,独立:40,适应:60},desc:'华丽、张扬、喜欢被看见。探索欲强，愿意尝试新鲜事物。'},
+    {name:'蛱蝶',profile:{社交:40,探索:60,独立:60,适应:70},desc:'低调、韧性强、适应力好。不追求被注视，但能稳稳活下去。'},
+    {name:'斑蝶',profile:{社交:50,探索:50,独立:50,适应:80},desc:'擅长迁徙和长途坚持。目标感强，耐力好。'},
+    {name:'粉蝶',profile:{社交:70,探索:50,独立:30,适应:60},desc:'活泼、可爱、喜欢成群。需要轻松的社交和即时的回应。'}
+  ],
+  豹子:[
+    {name:'猎豹',profile:{社交:30,探索:80,独立:70,适应:60},desc:'速度型选手，目标明确，行动果断。不喜欢拖泥带水。'},
+    {name:'花豹',profile:{社交:20,探索:60,独立:90,适应:70},desc:'独居、隐蔽、适应力强。能独自在复杂环境里活得很好。'},
+    {name:'雪豹',profile:{社交:10,探索:50,独立:95,适应:60},desc:'高海拔独行者，安静、耐心、极少出现在人群里。'},
+    {name:'云豹',profile:{社交:30,探索:70,独立:80,适应:50},desc:'树栖、神秘、动作轻盈。喜欢待在属于自己的高处。'}
+  ]
+};
+
+/* 08 古人 */
+const ANCIENT_DIMS = [{key:'孔子',name:'孔子'},{key:'李白',name:'李白'},{key:'苏轼',name:'苏轼'},{key:'王阳明',name:'王阳明'},{key:'庄子',name:'庄子'},{key:'屈原',name:'屈原'},{key:'曹操',name:'曹操'},{key:'陶渊明',name:'陶渊明'}];
+const ANCIENT_BANK = {
+  孔子:[['我觉得「让身边的人因为我的存在而变得更好」是很重要的事'],['我倾向于用温和但坚定的方式讲道理'],['我承认自己有时会「知其不可而为之」']],
+  李白:[['我向往不受拘束、想去哪就去哪的生活'],['我做事常常凭一时的热情和冲动'],['我骨子里觉得自己不是普通人']],
+  苏轼:[['倒霉的时候，我还能找到乐子'],['我擅长把苦难讲成一个笑话'],['我对吃、对生活里的小趣味很有热情']],
+  王阳明:[['我做事更多听从内心，而不是别人怎么说'],['我相信「在事情上磨练」比空想更重要'],['我一旦认定一个道理，就敢拿它去实践']],
+  庄子:[['我经常觉得自己和别人的频率不太一样'],['我更在意精神上的自由，而不是世俗的成功'],['我有时候会用一个奇怪的比喻来解释事情']],
+  屈原:[['我对「原则」这件事看得很重'],['我很难对不合理的事睁一只眼闭一只眼'],['我内心有一种很深的、不容易说出来的执着']],
+  曹操:[['我做事看重结果，不太拘泥于手段'],['我能在混乱里迅速判断、果断出手'],['我不太在乎别人怎么评价我']],
+  陶渊明:[['我向往一种简单、安静、自给自足的生活'],['我愿意为了「不想做的事」而放弃一些东西'],['我在人群里待久了会想回到自己的小世界']]
+};
+const ANCIENT_INFO = {
+  孔子:{short:'温和的秩序建立者',long:'你相信人和人之间的关系需要经营，也愿意用自己的方式让周围变得更好。',advice:'别把「让所有人满意」当成自己的责任。'},
+  李白:{short:'不受拘束的浪漫主义者',long:'你骨子里有一种「我本来就不属于这里」的骄傲。你凭热情做事，向往自由。',advice:'热情很珍贵，但给它配一点耐心。'},
+  苏轼:{short:'在苦难里找乐子的生活家',long:'你有一种近乎天赋的豁达。倒霉的时候，你还能笑出来。',advice:'豁达不是假装没事。'},
+  王阳明:{short:'知行合一的行动派',long:'你不太相信空谈，更相信在具体的事情里磨练自己。',advice:'心很坚定，但别听不进别人的声音。'},
+  庄子:{short:'活在另一套频率里的自由人',long:'你看重精神上的自由，不太被世俗的成功标准绑架。',advice:'自由是你的底色，偶尔也要回到地面。'},
+  屈原:{short:'不肯妥协的理想主义者',long:'你对原则看得很重，很难对不合理的事假装没看见。',advice:'别让坚持变成只有自己承担的重量。'},
+  曹操:{short:'在混乱里果断出手的务实者',long:'你看重结果，不拘泥手段，能在混乱中快速判断。',advice:'留意那些被你「高效」掉的人的感受。'},
+  陶渊明:{short:'主动退回自己小世界的人',long:'你向往简单安静的生活，愿意为了「不想做的事」放弃一些世俗机会。',advice:'别让门关得太紧。'}
+};
+
+/* 09 全球城市 */
+const GLOBAL_CITY_DIMS = [{key:'东京',name:'东京'},{key:'纽约',name:'纽约'},{key:'伦敦',name:'伦敦'},{key:'巴黎',name:'巴黎'},{key:'新加坡',name:'新加坡'},{key:'首尔',name:'首尔'},{key:'柏林',name:'柏林'},{key:'悉尼',name:'悉尼'},{key:'阿姆斯特丹',name:'阿姆斯特丹'},{key:'巴塞罗那',name:'巴塞罗那'}];
+const GLOBAL_CITY_BANK = {
+  东京:[['我喜欢秩序感很强的城市，什么都有规矩'],['我可以接受很拥挤，但希望一切运转精准'],['我对安静、干净、细节讲究的地方有天然好感']],
+  纽约:[['我喜欢那种「什么都有可能发生」的城市'],['我不怕竞争，甚至觉得竞争让人兴奋'],['我愿意在一个不等人、节奏极快的地方生活']],
+  伦敦:[['我喜欢有历史感、但又不失现代的城市'],['我能在阴雨天和慢节奏里找到自己的乐趣'],['我欣赏那种「有点冷，但有分寸」的社交距离']],
+  巴黎:[['我对美、艺术、氛围感有很高的需求'],['我愿意花两个小时吃一顿饭，而不是赶时间'],['我更容易被「浪漫」而不是「效率」打动']],
+  新加坡:[['我喜欢安全、干净、规则清晰的城市'],['我乐意生活在多元文化混合的环境里'],['我对热带气候和高效的公共服务很有好感']],
+  首尔:[['我喜欢那种「快、新、卷」但很有活力的城市'],['我对潮流、消费、夜生活有真实的兴趣'],['我愿意为了「好玩」忍受一点拥挤和压力']],
+  柏林:[['我喜欢那种「不完美但很自由」的城市'],['我不太在意城市好不好看，更在意它包不包容'],['我对那种「有点乱、但很有生命力」的地方有天然好感']],
+  悉尼:[['我希望城市里有大片的自然和海岸线'],['我愿意为了阳光和户外生活牺牲一点城市便利'],['我喜欢那种「松弛、不着急」的生活节奏']],
+  阿姆斯特丹:[['我喜欢骑车就能过日子的城市'],['我欣赏那种「不装、直接、务实」的文化'],['我对运河、小街、慢生活没有抵抗力']],
+  巴塞罗那:[['我喜欢那种「吃饭很晚、生活很长」的城市'],['我对地中海式的热情和松弛很有好感'],['我觉得阳光和好天气能显著提高生活质量']]
+};
+const GLOBAL_CITY_INFO = {
+  东京:{short:'精准、有序、细节控',long:'你适合一座把「秩序」做到极致的城市。拥挤但精准，安静但高效。',advice:'别让规则把松弛感挤出去。'},
+  纽约:{short:'野心、速度、不等人',long:'你适合一座不等人、什么都有可能发生的城市。竞争让你兴奋。',advice:'记得偶尔停下来。'},
+  伦敦:{short:'历史感、分寸、阴天里的体面',long:'你适合一座有厚度但不过分热情的城市。',advice:'别让社交距离变成孤独。'},
+  巴黎:{short:'美、氛围、慢慢来',long:'你适合一座把「美」和「氛围」放在效率前面的城市。',advice:'浪漫不等于不用面对日常。'},
+  新加坡:{short:'安全、多元、热带效率',long:'你适合一座安全、干净、规则清晰、文化混合的城市。',advice:'别让「稳」变成无趣。'},
+  首尔:{short:'快、新、卷、夜生活',long:'你适合一座节奏极快、潮流更新极快、夜晚比白天更长的城市。',advice:'卷的时候记得照顾自己。'},
+  柏林:{short:'不完美、自由、包容',long:'你适合一座不靠好看取胜、靠包容和自由取胜的城市。',advice:'自由也需要自己建立结构。'},
+  悉尼:{short:'阳光、海岸、松弛',long:'你适合一座把自然和户外生活放在便利之前的城市。',advice:'别让舒服变成停滞。'},
+  阿姆斯特丹:{short:'骑车、务实、不装',long:'你适合一座小而紧凑、骑车就能过日子、文化务实不装的城市。',advice:'别让「务实」压过「想要」。'},
+  巴塞罗那:{short:'晚吃饭、长生活、地中海',long:'你适合一座把生活拉长、把阳光和热情当成日常的城市。',advice:'松弛也需要一点自己的节奏。'}
+};
+
+/* 10 中国城市 */
+const CN_CITY_DIMS = [{key:'深圳',name:'深圳'},{key:'杭州',name:'杭州'},{key:'成都',name:'成都'},{key:'西安',name:'西安'},{key:'苏州',name:'苏州'},{key:'南京',name:'南京'},{key:'武汉',name:'武汉'},{key:'青岛',name:'青岛'},{key:'厦门',name:'厦门'},{key:'长沙',name:'长沙'}];
+const CN_CITY_BANK = {
+  深圳:[['我喜欢一座平均年龄很年轻、到处都在搞事情的城市'],['我不怕节奏快，甚至觉得快一点才有活着的感觉'],['我愿意为了机会和可能性，忍受高成本和不确定'],['我对「不排外、来了就是这里人」的氛围有天然好感']],
+  杭州:[['我喜欢那种「有互联网感，但也有山水」的城市'],['我希望能在一个既有机会、又不至于太紧绷的地方发展'],['我对西湖边散步、茶山、数字游民式的混合生活有向往'],['我不太喜欢一座城市只有工作没有生活']],
+  成都:[['我把「好吃、好玩、松弛」放在城市选择的前面'],['我不介意收入低一点，如果生活成本也低一点'],['我喜欢那种「年轻人愿意留下来慢慢过」的氛围'],['我对茶馆、火锅、街边摊的生活感没有抵抗力']],
+  西安:[['我喜欢那种「脚下就是历史」的城市'],['我不介意城市旧一点，如果它有很厚的文化层'],['我对碳水、夜市、城墙根下的生活有真实好感'],['我希望一座城市能让我觉得自己在「有根的地方」']],
+  苏州:[['我喜欢那种「园林、水巷、分寸感」的城市'],['我倾向于在「离上海不远但不用那么卷」的地方生活'],['我对精致、安静、有秩序感的日常有天然好感'],['我不太追求热闹，更在意生活本身的质地']],
+  南京:[['我喜欢那种「有梧桐、有历史、有点沉」的城市'],['我欣赏一座城市有书卷气，不只有商业气'],['我愿意在「不特别新、但很有底」的地方慢慢生活'],['我对那种「低调但有内容」的城市气质很有好感']],
+  武汉:[['我喜欢那种「大、野、热、直接」的城市'],['我不怕城市有点乱，但要有很强的生命力'],['我对江、桥、夜市、大排档的生活场景有向往'],['我希望一座城市能让我觉得「够大，装得下野心」']],
+  青岛:[['我希望城市里有海，最好走路就能到'],['我喜欢那种「北方城市但带着海风」的混搭感'],['我愿意为了气候和海岸线牺牲一点城市繁华'],['我对啤酒、海鲜、红瓦绿树的生活画面很有好感']],
+  厦门:[['我喜欢那种「不大、但很舒服」的海滨城市'],['我对文艺、小店、咖啡、海风的生活有天然向往'],['我愿意为了一座城市的「宜居感」放弃一些机会'],['我不太在意城市是不是一线，更在意它好不好住']],
+  长沙:[['我喜欢那种「夜生活比白天长」的城市'],['我对好吃的、热闹的、性价比高的城市有真实好感'],['我不介意城市网红一点，只要它真的好玩'],['我希望一座城市能让我「花不多的钱，过很满的生活」']]
+};
+const CN_CITY_INFO = {
+  深圳:{short:'年轻、快、机会多、不排外',long:'你适合一座平均年龄很年轻、节奏极快、到处都在搞事情的城市。',advice:'给自己留喘气的空间。'},
+  杭州:{short:'互联网 + 山水，机会与生活并存',long:'你适合一座既有数字产业机会、又有山水生活感的城市。',advice:'平衡需要你自己守住。'},
+  成都:{short:'好吃、好玩、松弛、成本友好',long:'你适合一座把「生活感」放在前面的城市。',advice:'别让松弛变成停滞。'},
+  西安:{short:'历史厚、碳水足、有根',long:'你适合一座脚下就是历史、文化层很厚的城市。',advice:'厚度不等于不用面对日常。'},
+  苏州:{short:'园林、水巷、分寸、离上海不远',long:'你适合一座精致、安静、有秩序感的城市。',advice:'别让舒服变成退而求其次。'},
+  南京:{short:'梧桐、书卷气、低调有底',long:'你适合一座有梧桐、有历史、有点沉的城市。',advice:'稳不代表不需要主动。'},
+  武汉:{short:'大、野、热、生命力强',long:'你适合一座够大、够野、够热的城市。',advice:'猛的时候也要照顾好自己。'},
+  青岛:{short:'海风、红瓦、北方混搭',long:'你适合一座有海、有海风、有啤酒海鲜的城市。',advice:'别让舒服变成停滞。'},
+  厦门:{short:'不大、文艺、海滨、宜居',long:'你适合一座不大但很舒服的海滨城市。',advice:'宜居需要你接受它的「小」。'},
+  长沙:{short:'夜生活、好吃、性价比、网红',long:'你适合一座夜生活比白天长、好吃热闹、性价比高的城市。',advice:'好玩也需要一点自己的节奏。'}
+};
+
+/* 11 三丽鸥 */
+const SANRIO_DIMS = [{key:'凯蒂猫',name:'凯蒂猫'},{key:'酷洛米',name:'酷洛米'},{key:'玉桂狗',name:'玉桂狗'},{key:'美乐蒂',name:'美乐蒂'},{key:'布丁狗',name:'布丁狗'},{key:'帕恰狗',name:'帕恰狗'},{key:'大耳狗',name:'大耳狗'},{key:'双子星',name:'双子星'}];
+const SANRIO_BANK = {
+  凯蒂猫:[['我喜欢热闹，也愿意主动认识新朋友'],['我通常是人群里那个「好相处」的人'],['我擅长把气氛弄轻松'],['我不太喜欢冲突，更愿意大家开心']],
+  酷洛米:[['我外表大大咧咧，但内心其实挺少女'],['我嘴上不饶人，但心里很在意对方'],['我喜欢有点小叛逆的东西'],['我会偷偷写日记或记录心情']],
+  玉桂狗:[['我不太爱说话，但很喜欢和人待在一起'],['我容易被温柔的人吸引'],['我喜欢安静地靠在熟悉的人旁边'],['我对舒服的氛围比对热闹更敏感']],
+  美乐蒂:[['我很爱护身边的人'],['我喜欢做手工或烘焙这类事'],['我对家人或亲近的人有很强的保护欲'],['我保留着一些很珍贵的小东西']],
+  布丁狗:[['我最大的爱好就是吃和睡'],['我性格很软，不太会生气'],['我喜欢慢悠悠的日子'],['我能在一张沙发上待一整天']],
+  帕恰狗:[['我有点冒失，但很真诚'],['我常常因为好奇心惹出小麻烦'],['我运动神经不错，喜欢到处跑'],['我对朋友很讲义气']],
+  大耳狗:[['我很乖，但有自己的小坚持'],['我喜欢温暖、柔软的东西'],['我不太会拒绝别人'],['我希望被温柔地对待']],
+  双子星:[['我很依赖和某个人的默契'],['我喜欢成对的东西'],['我常常和另一个人一起出现'],['我害怕一个人被落下']]
+};
+const SANRIO_INFO = {
+  凯蒂猫:{short:'活泼开朗、爱交朋友',long:'你是那种很容易让人放松的人。你喜欢热闹，也愿意主动靠近别人。你的存在本身就让气氛变好。',advice:'别忘了，你也需要被照顾。'},
+  酷洛米:{short:'嘴硬心软、外冷内热',long:'你看起来大大咧咧，甚至有点小坏，但内心很柔软。你嘴硬，但心里比谁都在意。',advice:'偶尔把真心说出来，不会掉价。'},
+  玉桂狗:{short:'安静温柔、喜欢靠近',long:'你不爱说话，但喜欢和人待在一起。你不需要热闹，只需要一个舒服的人。',advice:'安静很好，但也别把自己藏得太深。'},
+  美乐蒂:{short:'爱护身边的人、重视家人',long:'你对亲近的人有很强的保护欲，也保留着一些很珍贵的小东西。',advice:'保护别人之前，先保护好自己。'},
+  布丁狗:{short:'吃和睡、软软的、慢悠悠',long:'你最大的爱好就是吃和睡，性格很软，不太会生气。你喜欢慢悠悠的日子。',advice:'软是优点，但也要有自己的边界。'},
+  帕恰狗:{short:'冒失、真诚、好奇',long:'你有点冒失，但很真诚。好奇心常常让你惹出小麻烦，但你朋友很多。',advice:'冒失不是问题，记得事后收拾就好。'},
+  大耳狗:{short:'乖巧、柔软、不太会拒绝',long:'你很乖，但有自己的小坚持。你喜欢温暖柔软的东西，也希望被温柔对待。',advice:'学会拒绝，不会让你变得不可爱。'},
+  双子星:{short:'依赖默契、害怕被落下',long:'你很依赖和某个人的默契，喜欢成对的东西。你害怕一个人被落下。',advice:'默契很珍贵，但你也需要能独自站立。'}
+};
+
+/* 12 留学国家 */
+const STUDY_DIMS = [{key:'美国',name:'美国'},{key:'英国',name:'英国'},{key:'澳大利亚',name:'澳大利亚'},{key:'加拿大',name:'加拿大'},{key:'日本',name:'日本'},{key:'德国',name:'德国'},{key:'新加坡',name:'新加坡'},{key:'荷兰',name:'荷兰'}];
+const STUDY_BANK = {
+  美国:[['我喜欢课程灵活、可以跨学科探索的教育体系'],['我愿意在一个竞争激烈、资源丰富的环境里学习'],['我对校园体育和社团文化有真实的兴趣'],['我希望毕业后有较多实习和工作机会']],
+  英国:[['我喜欢学制紧凑、方向明确的课程'],['我欣赏有历史感的校园和学术传统'],['我不介意天气阴沉，只要学术氛围够好'],['我希望能在一个文化底蕴很深的地方读书']],
+  澳大利亚:[['我喜欢气候宜人、生活节奏慢一点的地方'],['我不介意学校排名不是最顶尖，但生活环境要好'],['我愿意在多元文化、华人社区成熟的地方留学'],['我希望留学期间也能有好的自然和户外生活']],
+  加拿大:[['我看重安全、包容、多元的社会环境'],['我不太追求最顶尖的排名，更在意整体生活质量'],['我对移民政策或毕业后留下来的可能性有兴趣'],['我喜欢地广人稀、自然丰富的地方']],
+  日本:[['我喜欢秩序感强、细节讲究的社会'],['我对动漫、设计、工艺或流行文化有真实兴趣'],['我能适应安静、克制、不打扰别人的社交方式'],['我希望留学的地方离中国不太远']],
+  德国:[['我看重教育质量，也在意学费是否可负担'],['我喜欢严谨、务实、讲规则的学术环境'],['我对工程、技术或研究型方向有兴趣'],['我不介意冬天冷、生活需要自己搞定很多事']],
+  新加坡:[['我喜欢安全、干净、高效的城市国家'],['我希望留学的地方离中国近、文化适应成本低'],['我看重商科、金融或科技方向的就业机会'],['我不介意天气热，只要一切运转顺畅']],
+  荷兰:[['我喜欢英语授课普及、国际学生友好的环境'],['我欣赏直接、务实、不绕弯子的沟通方式'],['我对骑车、运河、小而紧凑的城市生活有向往'],['我希望在欧陆中心，方便去其他国家旅行']]
+};
+const STUDY_INFO = {
+  美国:{short:'灵活、竞争、资源丰富',long:'你适合一个课程灵活、资源密集、竞争激烈的教育体系。你可以跨学科探索，也有很多实习和就业机会。',advice:'资源多，但也需要自己主动争取。'},
+  英国:{short:'紧凑、传统、方向明确',long:'你适合学制紧凑、方向明确、有学术传统的教育环境。',advice:'紧凑很好，但别把自己逼得太紧。'},
+  澳大利亚:{short:'宜居、松弛、多元',long:'你适合一个气候宜人、生活节奏慢、多元文化融合的地方。',advice:'松弛很好，但别让留学变成度假。'},
+  加拿大:{short:'安全、包容、生活质量高',long:'你看重安全、包容和整体生活质量，不盲目追求排名。',advice:'包容很好，但也要主动融入。'},
+  日本:{short:'秩序、细节、文化亲近',long:'你适合一个秩序感强、细节讲究、离中国不远的留学地。',advice:'安静很好，但别让自己太孤立。'},
+  德国:{short:'严谨、务实、可负担',long:'你看重教育质量和可负担的学费，喜欢严谨务实的学术环境。',advice:'务实很好，但生活需要自己搞定很多事。'},
+  新加坡:{short:'安全、高效、离家近',long:'你适合一个安全、干净、高效、离家近的城市国家。',advice:'高效很好，但别让竞争压过生活。'},
+  荷兰:{short:'英语友好、直接、欧陆中心',long:'你适合英语授课普及、沟通直接、地处欧陆中心的地方。',advice:'直接很好，但也需要适应。'}
+};
+
+/* 13 皇帝 */
+const EMPEROR_DIMS = [{key:'秦始皇',name:'秦始皇'},{key:'汉武帝',name:'汉武帝'},{key:'唐太宗',name:'唐太宗'},{key:'武则天',name:'武则天'},{key:'朱元璋',name:'朱元璋'},{key:'康熙',name:'康熙'},{key:'雍正',name:'雍正'},{key:'乾隆',name:'乾隆'}];
+const EMPEROR_BANK = {
+  秦始皇:[['我做事追求「统一」和「标准」，不喜欢混乱'],['我每天可以处理大量事务，不处理完不休息'],['我不太在意别人说我严厉，我在意事情有没有被做成'],['我倾向于用强硬的规则来管理局面']],
+  汉武帝:[['我喜欢扩张，不喜欢守着现有的东西'],['我愿意为了更大的目标承担风险'],['我对开疆拓土、建立功业有强烈的兴趣'],['我不太喜欢保守，更愿意主动出击']],
+  唐太宗:[['我愿意听别人的批评，哪怕不太好听'],['我能和不同背景的人合作'],['我在意自己是不是一个「说得过去」的人'],['我喜欢文武兼顾，而不是只靠一种方式']],
+  武则天:[['我不太在意别人怎么看我，我在意我能不能做成事'],['我能在压力下做决定'],['我愿意打破常规来达到目标'],['我对权力和掌控有清醒的认知']],
+  朱元璋:[['我出身普通，所以我很珍惜自己得到的一切'],['我对腐败和不公非常敏感'],['我做事很拼，不太信任懒散的人'],['我倾向于用严格的手段来维持秩序']],
+  康熙:[['我对新知识、新事物有很强的好奇心'],['我愿意亲自去了解，而不是只听别人说'],['我能同时处理很多不同领域的事'],['我喜欢学习和工作结合得很紧的状态']],
+  雍正:[['我是一个工作狂，事情不批完我睡不着'],['我对细节和效率要求很高'],['我不太在意别人觉得我好不好相处'],['我愿意做那些得罪人但必须做的事']],
+  乾隆:[['我喜欢热闹、排场和被人围绕的感觉'],['我对文化、艺术和收藏有真实的兴趣'],['我享受把日子过得丰富、有面子'],['我不太喜欢过于紧绷的生活']]
+};
+const EMPEROR_INFO = {
+  秦始皇:{short:'统一、标准、工作狂',long:'你追求秩序和标准，能承受高强度的工作，也不太在意别人说你严厉。',advice:'强硬能成事，但别把所有人都当成执行工具。'},
+  汉武帝:{short:'扩张、冒险、主动出击',long:'你喜欢扩张和冒险，愿意为了更大的目标承担风险。',advice:'出击很痛快，但也要看后方稳不稳。'},
+  唐太宗:{short:'听得进批评、文武兼顾',long:'你愿意听别人的意见，能和不同背景的人合作。',advice:'听得进批评是本事，但别为了「说得过去」委屈自己。'},
+  武则天:{short:'不在意评价、能扛压、敢破局',long:'你不太在意别人怎么看你，更在意能不能做成事。',advice:'敢破局很好，但也需要有人能跟你说真话。'},
+  朱元璋:{short:'出身普通、拼、对不公敏感',long:'你珍惜自己得到的一切，对腐败和不公非常敏感。',advice:'严格能维持秩序，但别让多疑吃掉信任。'},
+  康熙:{short:'好奇、亲力亲为、跨界',long:'你对新知识有很强的好奇心，愿意亲自去了解。',advice:'好奇很珍贵，但别让自己太累。'},
+  雍正:{short:'工作狂、细节控、不怕得罪人',long:'你对细节和效率要求很高，愿意做那些得罪人但必须做的事。',advice:'工作狂很厉害，但身体不是奏折。'},
+  乾隆:{short:'热闹、排场、文化收藏',long:'你喜欢热闹和排场，对文化、艺术有真实的兴趣。',advice:'丰富很好，但别让面子大于里子。'}
+};
+
+/* 14 香水 */
+const PERFUME_DIMS = [{key:'柑橘',name:'柑橘调'},{key:'花香',name:'花香调'},{key:'木质',name:'木质调'},{key:'东方',name:'东方调'},{key:'绿叶',name:'绿叶调'},{key:'海洋',name:'海洋调'},{key:'美食',name:'美食调'},{key:'西普',name:'西普调'}];
+const PERFUME_BANK = {
+  柑橘:[['我喜欢干净、清爽、像刚洗完澡一样的味道'],['我更容易被柠檬、橙子、佛手柑这类气味吸引'],['我希望身上的味道是轻盈的，不是厚重的']],
+  花香:[['我喜欢玫瑰、茉莉、铃兰这类花香味'],['我觉得花香能让人变柔和'],['我愿意尝试有花瓣感、浪漫一点的味道']],
+  木质:[['我喜欢雪松、檀香、岩兰草这类木质味'],['我觉得木质调让人安心、有力量'],['我希望身上的味道是沉稳的，不是甜腻的']],
+  东方:[['我喜欢琥珀、香草、辛香料这类浓郁的味道'],['我觉得东方调有神秘感和温度'],['我愿意尝试留香很久、存在感强的香水']],
+  绿叶:[['我喜欢刚割过的草、树叶、雨后植物的味道'],['我觉得绿叶调很自然、不造作'],['我希望身上的味道像走进一片森林']],
+  海洋:[['我喜欢海风、咸味、水汽感的味道'],['我觉得海洋调让人放松、开阔'],['我希望身上的味道是清凉的，不是暖甜的']],
+  美食:[['我喜欢焦糖、香草、巧克力、咖啡这类甜暖的味道'],['我觉得美食调让人想靠近'],['我愿意尝试闻起来「好吃」的香水']],
+  西普:[['我喜欢苔藓、广藿香、橡木苔这类有层次的味道'],['我觉得西普调有复古感和个性'],['我希望身上的味道不是一眼就能被定义']]
+};
+const PERFUME_INFO = {
+  柑橘:{short:'干净、清爽、刚洗完澡',long:'你适合干净、轻盈、带一点酸的柑橘调。前调是柠檬或佛手柑，中调慢慢变柔和，后调留下一点清爽的余味。',notes:'前调：柠檬 / 佛手柑 · 中调：橙花 / 薄荷 · 后调：白麝香'},
+  花香:{short:'柔和、浪漫、有花瓣感',long:'你适合花香调。玫瑰、茉莉、铃兰这类味道会让你显得柔和，但不一定甜腻。',notes:'前调：绿叶 / 佛手柑 · 中调：玫瑰 / 茉莉 · 后调：麝香 / 雪松'},
+  木质:{short:'沉稳、安心、有力量',long:'你适合木质调。雪松、檀香、岩兰草会给人一种安定、可靠的感觉。',notes:'前调：佛手柑 / 胡椒 · 中调：雪松 / 鸢尾 · 后调：檀香 / 琥珀'},
+  东方:{short:'浓郁、神秘、有温度',long:'你适合东方调。琥珀、香草、辛香料会让味道有厚度，留香也更久。',notes:'前调：辛香料 / 柑橘 · 中调：琥珀 / 花香 · 后调：香草 / 树脂'},
+  绿叶:{short:'自然、不造作、像走进森林',long:'你适合绿叶调。刚割过的草、树叶、雨后植物的味道会让你显得自然、干净。',notes:'前调：绿叶 / 青草 · 中调：白花 / 植物茎 · 后调：木质 / 麝香'},
+  海洋:{short:'清凉、开阔、海风感',long:'你适合海洋调。海风、水汽、咸味会让你显得清爽、不黏腻。',notes:'前调：海风 / 柑橘 · 中调：水生花 / 盐 · 后调：白麝香 / 浮木'},
+  美食:{short:'甜暖、想靠近、好吃',long:'你适合美食调。焦糖、香草、巧克力、咖啡这类味道会让人想靠近。',notes:'前调：咖啡 / 柑橘 · 中调：焦糖 / 香草 · 后调：巧克力 / 麝香'},
+  西普:{short:'复古、有层次、不容易被定义',long:'你适合西普调。苔藓、广藿香、橡木苔会让味道有层次，不是一眼能看穿的。',notes:'前调：佛手柑 / 橙花 · 中调：玫瑰 / 广藿香 · 后调：橡木苔 / 麝香'}
+};
+
+/* 15 山峰 */
+const MOUNTAIN_DIMS = [{key:'珠穆朗玛峰',name:'珠穆朗玛峰'},{key:'富士山',name:'富士山'},{key:'马特洪峰',name:'马特洪峰'},{key:'乞力马扎罗',name:'乞力马扎罗'},{key:'阿尔卑斯',name:'阿尔卑斯'},{key:'黄山',name:'黄山'},{key:'泰山',name:'泰山'},{key:'雪山',name:'雪山'}];
+const MOUNTAIN_BANK = {
+  珠穆朗玛峰:[['我向往那种「世界之巅」的极限感'],['我愿意为了一个很高的目标忍受长期艰苦'],['我觉得人生至少要挑战一次看起来不可能的事']],
+  富士山:[['我喜欢对称、安静、有秩序的美'],['我向往那种「远远看着就很安心」的存在'],['我觉得温柔而稳定的力量比爆发更持久']],
+  马特洪峰:[['我喜欢有棱角、有辨识度的东西'],['我不怕自己看起来「不好接近」'],['我觉得锋利和孤傲也是一种美']],
+  乞力马扎罗:[['我喜欢从热带一路走到雪山的反差感'],['我愿意为了一个目标走很长的路'],['我觉得「过程」本身就很值得']],
+  阿尔卑斯:[['我喜欢连绵、开阔、可以慢慢走的地方'],['我向往那种既有壮丽又有生活感的山'],['我觉得山不一定要极限，舒服也很重要']],
+  黄山:[['我喜欢奇形怪状的松树和石头'],['我觉得云海和雾气比晴朗更有味道'],['我愿意为了看一眼奇景走很多台阶']],
+  泰山:[['我看重「稳」和「厚重」'],['我喜欢有历史感、被很多人走过的山'],['我觉得「一览众山小」的踏实感很重要']],
+  雪山:[['我喜欢干净、冷冽、纯白的画面'],['我愿意为了安静和纯粹走远一点'],['我觉得冷一点、空一点反而更舒服']]
+};
+const MOUNTAIN_INFO = {
+  珠穆朗玛峰:{short:'极限、世界之巅、挑战不可能',long:'你向往极限，愿意为了一个很高的目标忍受长期艰苦。',advice:'极限很壮丽，但别把「必须登顶」当成唯一答案。'},
+  富士山:{short:'对称、安静、温柔而稳定',long:'你喜欢对称、安静、有秩序的美，温柔而稳定的力量比爆发更持久。',advice:'稳定很好，但别让自己太安静。'},
+  马特洪峰:{short:'锋利、孤傲、有辨识度',long:'你喜欢有棱角、有辨识度的东西，不怕自己看起来不好接近。',advice:'锋利很好，但也需要有人能靠近你。'},
+  乞力马扎罗:{short:'反差、长路、过程即意义',long:'你愿意为了一个目标走很长的路，过程本身就值得。',advice:'长路很好，但记得看路边的风景。'},
+  阿尔卑斯:{short:'连绵、开阔、壮丽但有生活感',long:'你喜欢连绵、开阔、可以慢慢走的地方，山不一定要极限。',advice:'舒服很好，但别让舒服变成停滞。'},
+  黄山:{short:'奇景、云海、雾气',long:'你喜欢奇形怪状的松树和石头，云海和雾气比晴朗更有味道。',advice:'奇景很好，但别只盯着远处。'},
+  泰山:{short:'稳、厚重、被很多人走过',long:'你看重稳和厚重，喜欢有历史感、被很多人走过的山。',advice:'踏实很好，但别让厚重压住你。'},
+  雪山:{short:'干净、冷冽、纯粹',long:'你喜欢干净、冷冽、纯白的画面，冷一点、空一点反而更舒服。',advice:'纯粹很好，但也需要一点温度。'}
+};
+
+/* 16 约会餐厅 */
+const RESTAURANT_DIMS = [{key:'粤菜',name:'粤菜'},{key:'江浙菜',name:'江浙菜'},{key:'日料',name:'日料'},{key:'西餐',name:'西餐'},{key:'川菜',name:'川菜'},{key:'湘菜',name:'湘菜'},{key:'火锅',name:'火锅'},{key:'烤肉',name:'烤肉'}];
+const RESTAURANT_BANK = {
+  粤菜:[['我喜欢清淡、原汁原味、不辣的东西'],['我觉得约会餐厅最重要的是「不踩雷」'],['我喜欢慢慢吃、有很多小碟的吃法'],['我愿意为了食材新鲜而选择口味清淡的餐厅']],
+  江浙菜:[['我喜欢带一点甜、口味温和的菜'],['我觉得环境精致、安静很重要'],['我喜欢有汤汤水水、吃起来舒服的菜'],['我愿意在约会时选「谁都能接受」的餐厅']],
+  日料:[['我喜欢精致、安静、有仪式感的用餐'],['我愿意尝试生食或寿司'],['我觉得日式居酒屋很适合聊天'],['我喜欢食物摆盘干净、不油腻']],
+  西餐:[['我喜欢有氛围感、可以慢慢吃的餐厅'],['我愿意在约会时吃牛排、意面或西班牙菜'],['我觉得灯光和音乐对一顿饭很重要'],['我喜欢可以分享前菜、主菜、甜点的吃法']],
+  川菜:[['我喜欢辣，越辣越开心'],['我觉得约会也可以吃得很热闹'],['我喜欢麻辣、重口味的刺激感'],['我不介意约会餐厅烟火气重一点']],
+  湘菜:[['我喜欢鲜辣、下饭、口味重的菜'],['我觉得好吃比环境更重要'],['我喜欢小炒、腊味、剁椒这类味道'],['我愿意在约会时吃很辣的东西']],
+  火锅:[['我喜欢边煮边聊、热热闹闹的约会'],['我觉得火锅的「一起动手」很有亲密感'],['我不介意吃完身上有味道'],['我喜欢可以自己选食材的吃法']],
+  烤肉:[['我喜欢自己动手烤、有参与感的约会'],['我喜欢肉香和炭火味'],['我觉得烤肉很适合边吃边聊'],['我不介意吃得很饱、很满足']]
+};
+const RESTAURANT_INFO = {
+  粤菜:{short:'清淡、稳妥、不踩雷',long:'你适合清淡、原汁原味、不辣的粤菜。约会时不容易出错，谁都能吃。',advice:'清淡很好，但偶尔也可以尝试重口。'},
+  江浙菜:{short:'温和、精致、环境舒服',long:'你适合口味温和、环境精致、有汤汤水水的江浙菜。',advice:'精致很好，但别让环境压过食物。'},
+  日料:{short:'精致、安静、有仪式感',long:'你适合精致、安静、有仪式感的日料。居酒屋适合聊天，寿司适合慢慢吃。',advice:'安静很好，但也要确认对方吃不吃生食。'},
+  西餐:{short:'氛围感、慢慢吃',long:'你适合有氛围感、可以慢慢吃的西餐。灯光、音乐和分享感都很重要。',advice:'氛围很好，但别让形式大于内容。'},
+  川菜:{short:'辣、热闹、烟火气',long:'你适合辣、热闹、烟火气重的川菜。约会也可以吃得很开心。',advice:'辣很好，但记得确认对方能不能吃辣。'},
+  湘菜:{short:'鲜辣、下饭、重口味',long:'你适合鲜辣、下饭、口味重的湘菜。好吃比环境更重要。',advice:'好吃很好，但别让约会变成只吃饭。'},
+  火锅:{short:'一起动手、热热闹闹',long:'你适合边煮边聊、一起动手的火锅。亲密感来自共同参与。',advice:'热闹很好，但别让油烟盖过聊天。'},
+  烤肉:{short:'参与感、肉香、满足',long:'你适合自己动手烤、有参与感的烤肉。边吃边聊，很满足。',advice:'满足很好，但别吃得太撑。'}
+};
+
+/* ============================================================
+   注册表（保留最新名称与短描述）
+   ============================================================ */
+const TESTS = {
+  mbti:{ id:'mbti', name:'MBTI 十六型人格', index:'01',
+    desc:'情境二选一，定位四字母人格类型。24 / 68 / 128 三档。',
+    levels:[{value:24,name:'轻量版 · 24 题',meta:'每维度 6 题'},{value:68,name:'标准版 · 68 题',meta:'每维度 17 题'},{value:128,name:'完整版 · 128 题',meta:'每维度 32 题'}],
+    levelCols:'three-col', dims:MBTI_DIMS, type:'mbti' },
+  dims:{ id:'dims', name:'六维度关系偏好', index:'02',
+    desc:'主导/顺从、探索、边界、沟通、安全感六个维度。',
+    levels:[{value:15,name:'一档 · 稳定版',meta:'15 题 · 固定题库'},{value:60,name:'二档 · 标准',meta:'60 题'},{value:120,name:'三档 · 深度',meta:'120 题'}],
+    levelCols:'three-col', dims:DIMS, type:'dims' },
+  philo:{ id:'philo', name:'十二维哲学倾向', index:'03',
+    desc:'斯多葛、存在、虚无、功利、犬儒、享乐等… 32/48 两档。',
+    levels:[{value:32,name:'轻量版 · 32 题',meta:'每流派 2-3 题'},{value:48,name:'完整版 · 48 题',meta:'每流派 4 题'}],
+    levelCols:'two-col', dims:PHILO_DIMS, type:'philo' },
+  twelve:{ id:'twelve', name:'十二系情感人设', index:'04',
+    desc:'重力、轻浮、依赖、浮力、守护、电波、地雷等… ',
+    levels:[{value:20,name:'轻量版 · 20 题',meta:'固定题库'},{value:45,name:'深度版 · 45 题',meta:'含潜在系别'}],
+    levelCols:'two-col', dims:TWELVE_DIMS, type:'twelve' },
+  vavs:{ id:'vavs', name:'七宗罪七美德人格', index:'05',
+    desc:'傲慢、嫉妒、暴怒、懒惰、贪婪等… 14 维雷达图。',
+    levels:[{value:48,name:'标准版 · 48 题',meta:'14 维 · 每维 3-4 题'},{value:68,name:'完整版 · 68 题',meta:'14 维 · 每维 4-5 题'}],
+    levelCols:'two-col', dims:VAVS_DIMS, type:'vavs' },
+  animal:{ id:'animal', name:'动物塑测试', index:'06',
+    desc:'猫、狗、鸟等… ——测出你最接近的动物塑。',
+    levels:[{value:24,name:'轻量版 · 24 题',meta:'固定题库'},{value:48,name:'深度版 · 48 题',meta:'全部题库'}],
+    levelCols:'two-col', dims:ANIMAL_DIMS, type:'animal' },
+  breed:{ id:'breed', name:'小动物品种测试', index:'07',
+    desc:'动物具体品种倾向。',
+    hint:'建议先测试动物塑，再结合结果测试',
+    levels:[{value:24,name:'标准版 · 24 题',meta:'固定题库'}],
+    levelCols:'one-col', dims:BREED_DIMS, type:'breed' },
+  ancient:{ id:'ancient', name:'测试我是哪个古人', index:'08',
+    desc:'孔子、李白、苏轼、王阳明等… 24 题。',
+    levels:[{value:24,name:'标准版 · 24 题',meta:'8 位古人 × 3 题'}],
+    levelCols:'one-col', dims:ANCIENT_DIMS, type:'ancient' },
+  globalCity:{ id:'globalCity', name:'全球最适合我居住的城市', index:'09',
+    desc:'东京、纽约、伦敦、巴黎、新加坡等… 24 题 ',
+    levels:[{value:24,name:'标准版 · 24 题',meta:'10 座全球城市'}],
+    levelCols:'one-col', dims:GLOBAL_CITY_DIMS, type:'globalCity' },
+  cnCity:{ id:'cnCity', name:'中国最适合我居住的城市', index:'10',
+    desc:'深圳、杭州、成都、西安、苏州等… 32 题 ',
+    levels:[{value:32,name:'标准版 · 32 题',meta:'10 座中国城市'}],
+    levelCols:'one-col', dims:CN_CITY_DIMS, type:'cnCity' },
+  sanrio:{ id:'sanrio', name:'测试我最像哪个三丽鸥', index:'11',
+    desc:'凯蒂猫、酷洛米、玉桂狗、美乐蒂、布丁狗等… 32 题',
+    levels:[{value:32,name:'标准版 · 32 题',meta:'8 个角色 × 4 题'}],
+    levelCols:'one-col', dims:SANRIO_DIMS, type:'sanrio' },
+  study:{ id:'study', name:'测试我最适合留学的国家', index:'12',
+    desc:'美国、英国、澳大利亚、加拿大、日本、德国、新加坡、荷兰。32 题 ',
+    levels:[{value:32,name:'标准版 · 32 题',meta:'8 个国家 × 4 题'}],
+    levelCols:'one-col', dims:STUDY_DIMS, type:'study' },
+  emperor:{ id:'emperor', name:'测试我最像哪位皇帝', index:'13',
+    desc:'秦始皇、汉武帝、唐太宗、武则天、朱元璋、康熙、雍正、乾隆。32 题 ',
+    levels:[{value:32,name:'标准版 · 32 题',meta:'8 位皇帝 × 4 题'}],
+    levelCols:'one-col', dims:EMPEROR_DIMS, type:'emperor' },
+  perfume:{ id:'perfume', name:'测试我最合适的香水气味', index:'14',
+    desc:'柑橘、花香、木质、东方、绿叶、海洋、美食、西普。24 题，含前中后调描述。',
+    levels:[{value:24,name:'标准版 · 24 题',meta:'8 种香调 × 3 题'}],
+    levelCols:'one-col', dims:PERFUME_DIMS, type:'perfume' },
+  mountain:{ id:'mountain', name:'测试我像哪一座山', index:'15',
+    desc:'珠穆朗玛峰、富士山、马特洪峰、乞力马扎罗、阿尔卑斯、黄山、泰山、雪山。24 题 ',
+    levels:[{value:24,name:'标准版 · 24 题',meta:'8 座山 × 3 题'}],
+    levelCols:'one-col', dims:MOUNTAIN_DIMS, type:'mountain' },
+  restaurant:{ id:'restaurant', name:'我最适合约会的餐厅类型', index:'16',
+    desc:'粤菜、江浙菜、日料、西餐、川菜、湘菜、火锅、烤肉。32 题，开始前可先排除忌口。',
+    levels:[{value:32,name:'标准版 · 32 题',meta:'8 种类型 × 4 题'}],
+    levelCols:'one-col', dims:RESTAURANT_DIMS, type:'restaurant' }
+};
+
+/* ============================================================
+   四大分类
+   ============================================================ */
+const CATEGORIES = {
+  A:{ code:'A', name:'人格与关系', desc:'我是谁、我怎么想、我信什么。', tests:['mbti','philo','vavs'] },
+  B:{ code:'B', name:'动物与角色', desc:'动物原型、具体品种与角色气质。', tests:['animal','breed','sanrio'] },
+  C:{ code:'C', name:'生活概念', desc:'古人、皇帝、气味、山峰、城市与去处。', tests:['ancient','globalCity','cnCity','study','emperor','perfume','mountain','restaurant'] },
+  D:{ code:'D', name:'恋爱人设', desc:'亲密关系、边界与情感人设。', tests:['dims','twelve'] }
+};
+
+/* ============================================================
+   状态与基础
+   ============================================================ */
+let currentTest = 'mbti';
+let currentCategory = 'A';
+let state = { level:24, questions:[], answers:[], page:0, meta:{}, animalResult:null, breedAnimal:'', dietExclude:[] };
+const PAGE_SIZE = 5;
+const DIET_OPTIONS = [
+  { key:'不吃辣', label:'不吃辣' },
+  { key:'不吃生食', label:'不吃生食' },
+  { key:'不吃海鲜', label:'不吃海鲜' },
+  { key:'素食/清淡', label:'素食 / 清淡' }
+];
+
+function show(id){
+  ['viewHome','viewCategory','viewProfile','viewSetup','viewQuiz','viewReport'].forEach(v => $(v).classList.toggle('hidden', v !== id));
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+$('homeBtn').onclick = () => show('viewHome');
+$('backToCatHome').onclick = () => show('viewHome');
+$('backHomeBtn').onclick = () => { if (currentCategory && CATEGORIES[currentCategory]) show('viewCategory'); else show('viewHome'); };
+
+(function(){ if(localStorage.getItem('yc_age_ok')!=='1') $('ageModal').classList.add('show'); })();
+$('ageOkBtn').onclick = () => { localStorage.setItem('yc_age_ok','1'); $('ageModal').classList.remove('show'); };
+$('ageNoBtn').onclick = () => { document.body.innerHTML = '<div style="padding:80px 24px;text-align:center;font-family:var(--sans)"><h2>感谢理解</h2><p style="color:#8c877b;margin-top:12px">本测试仅面向 18 岁及以上用户。</p></div>'; };
+
+/* 首页四大分类 */
+function renderHomeCategories(){
+  $('catList').innerHTML = Object.values(CATEGORIES).map(cat => {
+    const names = cat.tests.map(id => TESTS[id].name);
+    const preview = names.slice(0,3).join(' / ') + (names.length > 3 ? ' 等' : '');
+    return `<div class="cat-card" data-cat="${cat.code}">
+      <div class="cat-code">${cat.code} / CATEGORY</div>
+      <div class="cat-count">${cat.tests.length} tests</div>
+      <h3>${esc(cat.name)}</h3>
+      <p>${esc(cat.desc)}</p>
+      <div class="cat-preview">${esc(preview)}</div>
+    </div>`;
+  }).join('');
+}
+$('catList').addEventListener('click', e => {
+  const card = e.target.closest('.cat-card');
+  if (!card) return;
+  enterCategory(card.dataset.cat);
+});
+
+function enterCategory(code){
+  const cat = CATEGORIES[code];
+  if (!cat){ show('viewHome'); return; }
+  currentCategory = code;
+  $('catTitle').textContent = cat.name;
+  $('catDesc').textContent = cat.desc;
+  $('catTestList').innerHTML = cat.tests.map(id => {
+    const t = TESTS[id];
+    const hasLast = !!localStorage.getItem('yc_last_report_' + t.id);
+    return `<div class="test-card">
+      <div>
+        <div class="index">${esc(t.index)} / test</div>
+        <h3>${esc(t.name)}</h3>
+        <p class="desc">${esc(t.desc)}</p>
+        ${t.hint ? `<div class="test-hint">${esc(t.hint)}</div>` : ''}
+      </div>
+      <div class="actions">
+        <button class="btn" data-test="${t.id}" data-act="start">开始</button>
+        ${hasLast ? `<button class="link-btn" data-test="${t.id}" data-act="last">查看上次报告</button>` : ''}
+      </div>
+    </div>`;
+  }).join('');
+  show('viewCategory');
+}
+$('catTestList').addEventListener('click', e => {
+  const btn = e.target.closest('button[data-test]');
+  if (!btn) return;
+  if (btn.dataset.act === 'start'){ currentTest = btn.dataset.test; state.breedAnimal=''; state.dietExclude=[]; enterSetup(); }
+  else showLastReport(btn.dataset.test);
+});
+
+/* 个人信息 */
+function resultOfReport(r){
+  if (r.role) return r.role;
+  if (r.type) return r.type;
+  if (r.main) return r.main;
+  if (r.scores){
+    const top = Object.entries(r.scores).sort((a,b)=>b[1]-a[1])[0];
+    return top ? top[0] : '已完成';
+  }
+  return '已完成';
+}
+function openProfile(){
+  const items = [];
+  Object.values(TESTS).forEach(t => {
+    const raw = localStorage.getItem('yc_last_report_' + t.id);
+    if (!raw) return;
+    try{
+      const r = JSON.parse(raw);
+      items.push(`<div class="profile-item">
+        <div>
+          <div class="pi-name">${esc(t.name)}</div>
+          <div class="pi-meta">${esc(r.date || '')}</div>
+        </div>
+        <div class="pi-result">${esc(resultOfReport(r))}</div>
+      </div>`);
+    }catch(e){}
+  });
+  $('profileList').innerHTML = items.length ? items.join('') : '<div class="profile-empty">还没有测试记录</div>';
+  show('viewProfile');
+}
+$('settingsBtn').onclick = openProfile;
+$('profileBackBtn').onclick = () => show('viewHome');
+$('clearProfileBtn').onclick = () => {
+  if (!confirm('确定清空全部测试记录？此操作不可恢复。')) return;
+  Object.values(TESTS).forEach(t => localStorage.removeItem('yc_last_report_' + t.id));
+  openProfile();
+};
+
+/* 设置页 */
+function readSavedAnimalMain(){
+  const raw = localStorage.getItem('yc_last_report_animal');
+  if (!raw) return '';
+  try { const r = JSON.parse(raw); return r.main || ''; } catch(e){ return ''; }
+}
+function renderAnimalPicker(){
+  const saved = readSavedAnimalMain();
+  const box = $('animalPicker');
+  box.innerHTML = ANIMAL_DIMS.map(a => `
+    <button type="button" class="animal-opt ${state.breedAnimal===a.key?'on':''}" data-animal="${a.key}">${a.name}</button>
+  `).join('');
+  $('breedHint').textContent = state.breedAnimal
+    ? `已选择：${state.breedAnimal} 分支${saved===state.breedAnimal ? '（根据你上次的动物塑结果预选）' : ''}`
+    : '还没测动物塑？建议先回首页测试，或直接选择你想看的分支。';
+  box.querySelectorAll('.animal-opt').forEach(btn => {
+    btn.onclick = () => { state.breedAnimal = btn.dataset.animal; renderAnimalPicker(); };
+  });
+}
+function renderDietPicker(){
+  const box = $('dietPicker');
+  box.innerHTML = DIET_OPTIONS.map(o => `
+    <button type="button" class="animal-opt ${state.dietExclude.includes(o.key)?'on':''}" data-diet="${o.key}">${o.label}</button>
+  `).join('');
+  box.querySelectorAll('.animal-opt').forEach(btn => {
+    btn.onclick = () => {
+      const k = btn.dataset.diet;
+      if (state.dietExclude.includes(k)) state.dietExclude = state.dietExclude.filter(x => x !== k);
+      else state.dietExclude.push(k);
+      renderDietPicker();
+    };
+  });
+}
+function enterSetup(){
+  const t = TESTS[currentTest];
+  if (!t){ show('viewHome'); return; }
+  $('setupTitle').textContent = t.name;
+  $('setupDesc').textContent = t.desc;
+  const box = $('levelOptions');
+  box.className = 'level-options ' + t.levelCols;
+  box.innerHTML = t.levels.map((lv,i) => `
+    <div class="level-option ${i===0?'on':''}" data-level="${lv.value}">
+      <div class="lv-name">${esc(lv.name)}</div>
+      <div class="lv-meta">${esc(lv.meta)}</div>
+    </div>`).join('');
+  state.level = t.levels[0].value;
+  box.querySelectorAll('.level-option').forEach(opt => {
+    opt.onclick = () => {
+      state.level = Number(opt.dataset.level);
+      box.querySelectorAll('.level-option').forEach(o => o.classList.remove('on'));
+      opt.classList.add('on');
+    };
+  });
+  const isBreed = currentTest === 'breed';
+  $('breedBox').classList.toggle('hidden', !isBreed);
+  if (isBreed){
+    if (!state.breedAnimal){ const saved = readSavedAnimalMain(); if (saved) state.breedAnimal = saved; }
+    renderAnimalPicker();
+  }
+  const isRestaurant = currentTest === 'restaurant';
+  $('dietBox').classList.toggle('hidden', !isRestaurant);
+  if (isRestaurant) renderDietPicker();
+  $('metaName').value = ''; $('metaZodiac').value = ''; $('metaMbti').value = ''; $('metaStatus').value = '';
+  show('viewSetup');
+}
+
+/* 抽题 */
+function pickQuestions(){
+  if (currentTest === 'mbti'){
+    const perDim = state.level === 24 ? 6 : (state.level === 68 ? 17 : 32);
+    const picked = [];
+    Object.keys(MBTI_BANK).forEach(k => {
+      const arr = MBTI_BANK[k].slice(0, perDim).map(q => ({dim:k, ...q}));
+      shuffle(arr).forEach(q => picked.push(q));
+    });
+    return shuffle(picked);
+  }
+  if (currentTest === 'dims'){
+    if (state.level === 15) return shuffle([...FIXED_15_DIMS]);
+    const picked = [];
+    DIMS.forEach(d => {
+      const arr = BANK[d.key].map(t => ({dim:d.key, text:t[0]}));
+      shuffle(arr).slice(0, state.level === 60 ? 10 : 20).forEach(q => picked.push(q));
+    });
+    return shuffle(picked);
+  }
+  if (currentTest === 'philo'){
+    const picked = [];
+    Object.keys(PHILO_BANK).forEach(k => {
+      const arr = PHILO_BANK[k].map(t => ({dim:k, text:t[0]}));
+      const take = state.level === 32 ? 2 : 4;
+      shuffle(arr).slice(0, take).forEach(q => picked.push(q));
+    });
+    if (state.level === 32){
+      const rest = [];
+      Object.keys(PHILO_BANK).forEach(k => PHILO_BANK[k].slice(2).forEach(t => rest.push({dim:k, text:t[0]})));
+      shuffle(rest).slice(0,8).forEach(q => picked.push(q));
+    }
+    return shuffle(picked);
+  }
+  if (currentTest === 'twelve'){
+    if (state.level === 20) return shuffle([...FIXED_20_TWELVE]);
+    const picked = [];
+    Object.keys(TWELVE_BANK).forEach(k => shuffle(TWELVE_BANK[k]).slice(0,3).forEach(t => picked.push({dim:k, text:t[0]})));
+    const rest = [];
+    Object.keys(TWELVE_BANK).forEach(k => TWELVE_BANK[k].slice(3).forEach(t => rest.push({dim:k, text:t[0]})));
+    shuffle(rest).slice(0,9).forEach(q => picked.push(q));
+    return shuffle(picked);
+  }
+  if (currentTest === 'vavs'){
+    const per = state.level === 48 ? 3 : 4;
+    const picked = [];
+    VAVS_DIMS.forEach(d => {
+      const arr = VAVS_BANK[d.key].map(t => ({dim:d.key, text:t[0]}));
+      shuffle(arr).slice(0, per).forEach(q => picked.push(q));
+    });
+    const rest = [];
+    VAVS_DIMS.forEach(d => VAVS_BANK[d.key].slice(per).forEach(t => rest.push({dim:d.key, text:t[0]})));
+    const need = state.level - picked.length;
+    shuffle(rest).slice(0, need).forEach(q => picked.push(q));
+    return shuffle(picked);
+  }
+  if (currentTest === 'animal') return shuffle(state.level === 24 ? [...FIXED_24_ANIMAL] : [...ALL_48_ANIMAL]);
+  if (currentTest === 'breed') return shuffle([...FIXED_24_BREED]);
+  if (currentTest === 'ancient'){
+    const picked = [];
+    Object.keys(ANCIENT_BANK).forEach(k => ANCIENT_BANK[k].forEach(t => picked.push({dim:k, text:t[0]})));
+    return shuffle(picked);
+  }
+  if (currentTest === 'globalCity'){
+    const picked = [];
+    Object.keys(GLOBAL_CITY_BANK).forEach(k => {
+      const arr = GLOBAL_CITY_BANK[k].map(t => ({dim:k, text:t[0]}));
+      shuffle(arr).slice(0,2).forEach(q => picked.push(q));
+    });
+    const rest = [];
+    Object.keys(GLOBAL_CITY_BANK).forEach(k => GLOBAL_CITY_BANK[k].slice(2).forEach(t => rest.push({dim:k, text:t[0]})));
+    shuffle(rest).slice(0,4).forEach(q => picked.push(q));
+    return shuffle(picked);
+  }
+  if (currentTest === 'cnCity'){
+    const picked = [];
+    Object.keys(CN_CITY_BANK).forEach(k => {
+      const arr = CN_CITY_BANK[k].map(t => ({dim:k, text:t[0]}));
+      shuffle(arr).slice(0,3).forEach(q => picked.push(q));
+    });
+    const rest = [];
+    Object.keys(CN_CITY_BANK).forEach(k => CN_CITY_BANK[k].slice(3).forEach(t => rest.push({dim:k, text:t[0]})));
+    shuffle(rest).slice(0,2).forEach(q => picked.push(q));
+    return shuffle(picked);
+  }
+  if (currentTest === 'sanrio'){
+    const picked = [];
+    Object.keys(SANRIO_BANK).forEach(k => SANRIO_BANK[k].forEach(t => picked.push({dim:k, text:t[0]})));
+    return shuffle(picked);
+  }
+  if (currentTest === 'study'){
+    const picked = [];
+    Object.keys(STUDY_BANK).forEach(k => STUDY_BANK[k].forEach(t => picked.push({dim:k, text:t[0]})));
+    return shuffle(picked);
+  }
+  if (currentTest === 'emperor'){
+    const picked = [];
+    Object.keys(EMPEROR_BANK).forEach(k => EMPEROR_BANK[k].forEach(t => picked.push({dim:k, text:t[0]})));
+    return shuffle(picked);
+  }
+  if (currentTest === 'perfume'){
+    const picked = [];
+    Object.keys(PERFUME_BANK).forEach(k => PERFUME_BANK[k].forEach(t => picked.push({dim:k, text:t[0]})));
+    return shuffle(picked);
+  }
+  if (currentTest === 'mountain'){
+    const picked = [];
+    Object.keys(MOUNTAIN_BANK).forEach(k => MOUNTAIN_BANK[k].forEach(t => picked.push({dim:k, text:t[0]})));
+    return shuffle(picked);
+  }
+  if (currentTest === 'restaurant'){
+    let allowed = RESTAURANT_DIMS.map(d => d.key);
+    if (state.dietExclude.includes('不吃辣')) allowed = allowed.filter(k => k !== '川菜' && k !== '湘菜');
+    if (state.dietExclude.includes('不吃生食')) allowed = allowed.filter(k => k !== '日料');
+    if (state.dietExclude.includes('不吃海鲜')) allowed = allowed.filter(k => k !== '日料');
+    if (state.dietExclude.includes('素食/清淡')) allowed = allowed.filter(k => k !== '烤肉' && k !== '火锅');
+    if (!allowed.length) allowed = ['粤菜','江浙菜','西餐'];
+    const per = Math.floor(32 / allowed.length);
+    const picked = [];
+    allowed.forEach(k => {
+      const arr = RESTAURANT_BANK[k].map(t => ({dim:k, text:t[0]}));
+      shuffle(arr).slice(0, per).forEach(q => picked.push(q));
+    });
+    const rest = [];
+    allowed.forEach(k => RESTAURANT_BANK[k].slice(per).forEach(t => rest.push({dim:k, text:t[0]})));
+    shuffle(rest).slice(0, 32 - picked.length).forEach(q => picked.push(q));
+    return shuffle(picked);
+  }
+  return [];
+}
+
+$('startQuizBtn').onclick = () => {
+  if (currentTest === 'breed' && !state.breedAnimal){ alert('请先选择动物塑分支'); return; }
+  if (currentTest === 'breed') state.animalResult = state.breedAnimal;
+  state.meta = { name:$('metaName').value.trim(), zodiac:$('metaZodiac').value, mbti:$('metaMbti').value, status:$('metaStatus').value };
+  state.questions = pickQuestions();
+  state.answers = new Array(state.questions.length).fill(null);
+  state.page = 0;
+  show('viewQuiz');
+  renderQuizPage();
+};
+$('quitQuizBtn').onclick = () => { if(confirm('退出后本次作答不会保存，确定吗？')) enterSetup(); };
+
+function renderQuizPage(){
+  const totalPages = Math.ceil(state.questions.length / PAGE_SIZE);
+  const start = state.page * PAGE_SIZE;
+  const pageQs = state.questions.slice(start, start + PAGE_SIZE);
+  $('quizProgressText').textContent = `第 ${state.page+1} / ${totalPages} 页`;
+  $('quizLevelText').textContent = `${state.level} 题`;
+  const answered = state.answers.filter(a => a !== null).length;
+  $('progressBar').style.width = (answered / state.questions.length * 100) + '%';
+  $('quizQuestions').innerHTML = pageQs.map((q,i) => {
+    const idx = start + i;
+    const val = state.answers[idx];
+    if (currentTest === 'mbti' || currentTest === 'animal' || currentTest === 'breed'){
+      return `
+        <div class="q" data-index="${idx}">
+          <div class="qt">${esc(q.text)}</div>
+          <div class="choices">
+            <button data-val="a" class="${val==='a'?'on':''}">A. ${esc(q.a)}</button>
+            <button data-val="b" class="${val==='b'?'on':''}">B. ${esc(q.b)}</button>
+          </div>
+        </div>`;
+    }
+    const labels = ['非常不同意','不同意','中立','同意','非常同意'];
+    return `
+      <div class="q" data-index="${idx}">
+        <div class="qt">${esc(q.text)}</div>
+        <div class="scale">
+          ${labels.map((lb,li) => `<button data-val="${li+1}" class="${val===li+1?'on':''}">${li+1}</button>`).join('')}
+        </div>
+        <div class="scale-labels"><span>非常不同意</span><span>非常同意</span></div>
+      </div>`;
+  }).join('');
+  const isLast = state.page === totalPages - 1;
+  $('nextPageBtn').textContent = isLast ? '生成报告' : '下一页';
+}
+$('quizQuestions').addEventListener('click', e => {
+  const btn = e.target.closest('button');
+  if (!btn) return;
+  const box = e.target.closest('.q');
+  if (!box) return;
+  const idx = Number(box.dataset.index);
+  const val = btn.dataset.val;
+  state.answers[idx] = isNaN(Number(val)) ? val : Number(val);
+  box.querySelectorAll('button').forEach(b => b.classList.remove('on'));
+  btn.classList.add('on');
+  const answered = state.answers.filter(a => a !== null).length;
+  $('progressBar').style.width = (answered / state.questions.length * 100) + '%';
+});
+$('nextPageBtn').onclick = () => {
+  const totalPages = Math.ceil(state.questions.length / PAGE_SIZE);
+  const start = state.page * PAGE_SIZE;
+  const end = Math.min(start + PAGE_SIZE, state.questions.length);
+  for (let i = start; i < end; i++){ if (state.answers[i] === null){ alert('这一页还有题目没答完'); return; } }
+  if (state.page === totalPages - 1) finishQuiz();
+  else { state.page++; renderQuizPage(); window.scrollTo({top:0,behavior:'smooth'}); }
+};
+
+/* 计分 */
+function finishQuiz(){
+  const map = {
+    mbti: buildMbtiReport, dims: buildDimsReport, philo: buildPhiloReport,
+    twelve: buildTwelveReport, vavs: buildVavsReport, animal: buildAnimalReport,
+    breed: buildBreedReport, ancient: buildAncientReport, globalCity: buildGlobalCityReport,
+    cnCity: buildCnCityReport, sanrio: buildSanrioReport, study: buildStudyReport,
+    emperor: buildEmperorReport, perfume: buildPerfumeReport, mountain: buildMountainReport,
+    restaurant: buildRestaurantReport
+  };
+  (map[currentTest] || buildDimsReport)();
+}
+function calcScaleRaw(dimKeys, questions, answers){
+  const sum={}, cnt={};
+  questions.forEach((q,i)=>{
+    const val = Number(answers[i]);
+    sum[q.dim] = (sum[q.dim] || 0) + val;
+    cnt[q.dim] = (cnt[q.dim] || 0) + 1;
+  });
+  const raw = {};
+  dimKeys.forEach(k => { raw[k] = cnt[k] ? ((sum[k]/cnt[k] - 1)/4*100) : 0; });
+  return raw;
+}
+function normalizeTo100(rawObj, dims){
+  const order = dims.map(d => d.key);
+  let arr = order.map(k => {
+    const raw = clampScore(Number(rawObj[k]) || 0);
+    const w = Math.pow((raw + 6) / 106, 2.4);
+    return { key:k, raw, w };
+  });
+  const total = arr.reduce((s,x) => s + x.w, 0);
+  arr.forEach(x => x.score = x.w / total * 100);
+  arr.sort((a,b) => b.score - a.score || order.indexOf(a.key) - order.indexOf(b.key));
+  for (let i = 1; i < arr.length; i++){ if (arr[i].score >= arr[i-1].score - 0.4) arr[i].score = arr[i-1].score - 0.4; }
+  for (let i = arr.length - 1; i >= 0; i--){ if (arr[i].score < 0.5) arr[i].score = 0.5; }
+  for (let i = arr.length - 2; i >= 0; i--){ if (arr[i].score <= arr[i+1].score + 0.4) arr[i].score = arr[i+1].score + 0.4; }
+  let sum = arr.reduce((s,x) => s + x.score, 0);
+  arr[0].score += (100 - sum);
+  arr.forEach(x => x.score = Math.round(x.score * 10) / 10);
+  sum = arr.reduce((s,x) => s + x.score, 0);
+  if (Math.abs(sum - 100) > 0.05) arr[0].score = Math.round((arr[0].score + (100 - sum)) * 10) / 10;
+  arr.forEach(x => x.score = clampScore(x.score));
+  return arr;
+}
+function dimByKey(key, dims){ return dims.find(d => d.key === key); }
+function renderBars(ranked, dims){
+  return ranked.map((r, i) => {
+    const dim = dimByKey(r.key, dims);
+    return `<div class="bar-row${i===0?' is-main':''}">
+      <span class="label">${esc(dim.name)}</span>
+      <span class="track"><i style="width:${Math.min(100,r.score)}%"></i></span>
+      <span class="val">${fmtScore(r.score)}%</span>
+    </div>`;
+  }).join('');
+}
+function radarSvg(labels, values, maxVal, size, color){
+  const cx=size/2, cy=size/2, r=size*0.36, n=labels.length;
+  const angle=i=>-Math.PI/2+i*2*Math.PI/n;
+  const point=(i,ratio)=>[cx+Math.cos(angle(i))*r*ratio, cy+Math.sin(angle(i))*r*ratio];
+  const fmt=p=>p[0].toFixed(1)+','+p[1].toFixed(1);
+  let rings=''; [0.25,0.5,0.75,1].forEach(ratio=>{ rings+=`<polygon points="${labels.map((_,i)=>fmt(point(i,ratio))).join(' ')}" fill="none" stroke="#e5e1d6" stroke-width="1"/>`; });
+  let axes=''; labels.forEach((_,i)=>{ const p=point(i,1); axes+=`<line x1="${cx}" y1="${cy}" x2="${p[0]}" y2="${p[1]}" stroke="#e5e1d6" stroke-width="1"/>`; });
+  const dataPts=values.map((v,i)=>fmt(point(i,Math.max(0,Math.min(1,v/maxVal))))).join(' ');
+  const dots=values.map((v,i)=>{ const p=point(i,Math.max(0,Math.min(1,v/maxVal))); return `<circle cx="${p[0]}" cy="${p[1]}" r="2.5" fill="${color}"/>`; }).join('');
+  const labelsSvg=labels.map((lb,i)=>{ const p=point(i,1.18); const anchor=p[0]<cx-5?'end':(p[0]>cx+5?'start':'middle'); return `<text x="${p[0]}" y="${p[1]}" font-size="10" fill="#8c877b" text-anchor="${anchor}" dominant-baseline="middle" font-family="monospace">${esc(lb)}</text>`; }).join('');
+  return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">${rings}${axes}<polygon points="${dataPts}" fill="${color}" fill-opacity="0.1" stroke="${color}" stroke-width="1.5"/>${dots}${labelsSvg}</svg>`;
+}
+
+/* 保存到相册 */
+async function saveReportImage(){
+  const btn = $('saveImgBtn');
+  const node = $('reportBox');
+  btn.disabled = true;
+  btn.textContent = '生成中...';
+  try {
+    if (typeof htmlToImage === 'undefined') throw new Error('截图库未加载，请检查网络');
+    if (document.fonts && document.fonts.ready) { try { await document.fonts.ready; } catch(e){} }
+    const dataUrl = await htmlToImage.toPng(node, { backgroundColor: '#fbfaf7', pixelRatio: 2, padding: 28, cacheBust: true });
+    $('reportImg').src = dataUrl;
+    $('imgModal').classList.add('show');
+  } catch (e) {
+    alert('生成图片失败：' + (e.message || e));
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '保存到相册';
+  }
+}
+$('saveImgBtn').onclick = saveReportImage;
+$('downloadImgBtn').onclick = () => {
+  const dataUrl = $('reportImg').src;
+  if (!dataUrl) return;
+  const a = document.createElement('a');
+  a.href = dataUrl;
+  a.download = '莲花小铺-测试报告.png';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+};
+$('shareImgBtn').onclick = async () => {
+  try {
+    const dataUrl = $('reportImg').src;
+    if (!dataUrl) return;
+    const blob = await (await fetch(dataUrl)).blob();
+    const file = new File([blob], 'report.png', { type: 'image/png' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      await navigator.share({ files: [file], title: '莲花小铺测试报告' });
+    } else if (navigator.share) {
+      await navigator.share({ title: '莲花小铺测试报告', text: '我的测试报告', url: location.href });
+    } else {
+      alert('当前浏览器不支持直接分享，请长按图片或点击下载。');
+    }
+  } catch(e) {}
+};
+$('closeImgModal').onclick = () => $('imgModal').classList.remove('show');
+$('imgModal').addEventListener('click', e => { if (e.target === $('imgModal')) $('imgModal').classList.remove('show'); });
+
+/* 16 个报告 */
+function sharpenPct(rawPct){ const p=clampScore(rawPct); if(p>=50) return Math.min(100,50+(p-50)*2); return Math.max(0,50-(50-p)*2); }
+function buildMbtiReport(){
+  const sum={EI:0,SN:0,TF:0,JP:0}, cnt={EI:0,SN:0,TF:0,JP:0};
+  state.questions.forEach((q,i)=>{
+    const pick = state.answers[i]==='a' ? q.aKey : q.bKey;
+    if (pick === q.aKey) sum[q.dim] += 1;
+    cnt[q.dim]++;
+  });
+  const rawPct={}; ['EI','SN','TF','JP'].forEach(k=>{ rawPct[k]=cnt[k]?sum[k]/cnt[k]*100:50; });
+  const sh={}; ['EI','SN','TF','JP'].forEach(k=>{ sh[k]=sharpenPct(rawPct[k]); });
+  const letter=(dim,a,b)=>sh[dim]>=50?a:b;
+  const type = letter('EI','E','I')+letter('SN','S','N')+letter('TF','T','F')+letter('JP','J','P');
+  const name = MBTI_TYPES[type]||'';
+  const pairs = [{dim:'EI',ll:'外向 E',rl:'内向 I'},{dim:'SN',ll:'实感 S',rl:'直觉 N'},{dim:'TF',ll:'思考 T',rl:'情感 F'},{dim:'JP',ll:'判断 J',rl:'知觉 P'}];
+  const pairHtml = pairs.map(p=>{
+    const fp = Math.round(sh[p.dim]), sp = 100-fp;
+    const isFirst = fp>=50;
+    return `<div class="mbti-pair">
+      <div class="side ${isFirst?'is-main':''}"><span>${p.ll}</span><span class="pct">${fp}%</span></div>
+      <div class="vs">VS</div>
+      <div class="side ${!isFirst?'is-main':''}"><span class="pct">${sp}%</span><span>${p.rl}</span></div>
+    </div>`;
+  }).join('');
+  const nameLine = state.meta.name ? `${esc(state.meta.name)} 的` : '你的';
+  $('reportBox').innerHTML = `
+    <div class="main-type-hero"><div class="hero-kicker">Main type</div><div class="hero-name">${type}</div><div class="hero-short">${esc(name)}</div></div>
+    <h3>${nameLine}MBTI 人格类型</h3><p class="muted">档位 ${state.level} 题 · 生成于 ${new Date().toLocaleString('zh-CN')}</p>
+    <h3>四组倾向</h3><p class="muted">每对两侧合计 100%，占大者为主侧。</p>${pairHtml}
+    <div class="note"><strong>说明</strong>MBTI 是偏好倾向，不是能力高低。本测试为趣味向简版。</div>`;
+  localStorage.setItem('yc_last_report_mbti', JSON.stringify({testId:'mbti',level:state.level,meta:state.meta,type,date:new Date().toLocaleString('zh-CN')}));
+  $('toBreedBtn').style.display='none'; show('viewReport');
+}
+function roleOf(s){
+  const d=s.D, sub=s.S;
+  if(d>=60&&sub>=60) return {name:'切换型',desc:'你既能主动引导，也能安心跟随，状态取决于对象和场景。'};
+  if(d>=60&&sub<50) return {name:'偏主导',desc:'你习惯掌握节奏、制定规则，并从引导对方中获得满足。'};
+  if(sub>=60&&d<50) return {name:'偏顺从',desc:'你在被明确引导时更放松，把控制权交给信任的人会让你有安全感。'};
+  if(d<50&&sub<50) return {name:'观察型',desc:'你对主导和跟随都没有强烈偏好，更倾向于先观察、再决定。'};
+  return {name:'平衡型',desc:'你在主导与跟随之间保持平衡，不太执着于固定位置。'};
+}
+function buildDimsReport(){
+  const raw = calcScaleRaw(DIMS.map(d=>d.key), state.questions, state.answers);
+  const ranked = normalizeTo100(raw, DIMS);
+  const main = ranked[0], sub = ranked[1];
+  const mainDim = dimByKey(main.key, DIMS), subDim = dimByKey(sub.key, DIMS);
+  const role = roleOf(raw);
+  const radar = radarSvg(DIMS.map(d=>dimByKey(d.key, DIMS).name), ranked.map(r=>r.score), 100, 260, '#c33a1e');
+  const nameLine = state.meta.name ? `${esc(state.meta.name)} 的` : '你的';
+  $('reportBox').innerHTML = `
+    <div class="main-type-hero"><div class="hero-kicker">Main type</div><div class="hero-name">${role.name}</div><div class="hero-short">主维度 <strong>${esc(mainDim.name)}</strong>（${fmtScore(main.score)}%），次维度 <strong>${esc(subDim.name)}</strong>（${fmtScore(sub.score)}%）。</div></div>
+    <h3>${nameLine}关系偏好报告</h3><p class="muted">档位 ${state.level} 题 · 生成于 ${new Date().toLocaleString('zh-CN')}</p>
+    <p style="margin-top:12px">${role.desc}</p>
+    <h3>六维雷达图</h3><div class="chart-wrap">${radar}</div>
+    <h3>六维占比</h3><p class="muted">总和 100%，占最大者为主维度。</p>${renderBars(ranked, DIMS)}
+    <div class="note"><strong>安全提示</strong>任何亲密探索都应建立在知情同意、可随时退出、事后复盘的基础上。本报告仅用于自我探索与科普。</div>`;
+  localStorage.setItem('yc_last_report_dims', JSON.stringify({testId:'dims',level:state.level,meta:state.meta,scores:raw,role:role.name,date:new Date().toLocaleString('zh-CN')}));
+  $('toBreedBtn').style.display='none'; show('viewReport');
+}
+function buildPhiloReport(){
+  const raw = calcScaleRaw(PHILO_DIMS.map(d=>d.key), state.questions, state.answers);
+  const ranked = normalizeTo100(raw, PHILO_DIMS);
+  const main = ranked[0], sub = ranked[1];
+  const mainDim = dimByKey(main.key, PHILO_DIMS), subDim = dimByKey(sub.key, PHILO_DIMS);
+  const info = PHILO_INFO[main.key];
+  const nameLine = state.meta.name ? `${esc(state.meta.name)} 的` : '你的';
+  $('reportBox').innerHTML = `
+    <div class="main-type-hero"><div class="hero-kicker">Main tendency</div><div class="hero-name">${esc(mainDim.name)}</div><div class="hero-short">${esc(info.short)}</div></div>
+    <h3>${nameLine}哲学倾向</h3><p class="muted">档位 ${state.level} 题 · 生成于 ${new Date().toLocaleString('zh-CN')}</p>
+    <p style="margin-top:12px">${info.long}</p><p><strong>建议：</strong>${info.advice}</p>
+    <h3>十二维占比</h3><p class="muted">总和 100%，占最大者为主倾向。</p>${renderBars(ranked, PHILO_DIMS)}
+    <div class="summary"><strong>潜在倾向</strong><p>主倾向 <strong>${esc(mainDim.name)}</strong>（${fmtScore(main.score)}%）· 次倾向 <strong>${esc(subDim.name)}</strong>（${fmtScore(sub.score)}%）</p><p class="type-sub">${esc(PHILO_INFO[sub.key].short)}</p></div>
+    <div class="note"><strong>说明</strong>本测试为趣味向，不构成哲学训练或心理诊断。</div>`;
+  localStorage.setItem('yc_last_report_philo', JSON.stringify({testId:'philo',level:state.level,meta:state.meta,scores:raw,main:main.key,sub:sub.key,date:new Date().toLocaleString('zh-CN')}));
+  $('toBreedBtn').style.display='none'; show('viewReport');
+}
+function buildTwelveReport(){
+  const raw = calcScaleRaw(TWELVE_DIMS.map(d=>d.key), state.questions, state.answers);
+  const ranked = normalizeTo100(raw, TWELVE_DIMS);
+  const main = ranked[0], sub = ranked[1];
+  const mainDim = dimByKey(main.key, TWELVE_DIMS), subDim = dimByKey(sub.key, TWELVE_DIMS);
+  const info = TWELVE_INFO[main.key], subInfo = TWELVE_INFO[sub.key];
+  const nameLine = state.meta.name ? `${esc(state.meta.name)} 的` : '你的';
+  $('reportBox').innerHTML = `
+    <div class="main-type-hero"><div class="hero-kicker">Main type</div><div class="hero-name">${esc(mainDim.name)}</div><div class="hero-short">${esc(info.short)}</div></div>
+    <h3>${nameLine}十二系情感人设</h3><p class="muted">档位 ${state.level} 题 · 生成于 ${new Date().toLocaleString('zh-CN')}</p>
+    <h3>主系解读</h3><p>${info.long}</p><p><strong>容易被误读：</strong>${info.misread}</p><p><strong>相处建议：</strong>${info.advice}</p>
+    <h3>十二系占比</h3>${renderBars(ranked, TWELVE_DIMS)}
+    <div class="summary"><strong>潜在系别</strong><p>主系 <strong>${esc(mainDim.name)}</strong>（${fmtScore(main.score)}%）· 潜在系别 <strong>${esc(subDim.name)}</strong>（${fmtScore(sub.score)}%）</p><p class="type-sub">${esc(subInfo.short)}</p></div>
+    <div class="note"><strong>说明</strong>本测试为趣味向，不构成心理学诊断。</div>`;
+  localStorage.setItem('yc_last_report_twelve', JSON.stringify({testId:'twelve',level:state.level,meta:state.meta,scores:raw,main:main.key,sub:sub.key,date:new Date().toLocaleString('zh-CN')}));
+  $('toBreedBtn').style.display='none'; show('viewReport');
+}
+function buildVavsReport(){
+  const raw = calcScaleRaw(VAVS_DIMS.map(d=>d.key), state.questions, state.answers);
+  const ranked = normalizeTo100(raw, VAVS_DIMS);
+  const main = ranked[0], sub = ranked[1];
+  const mainDim = dimByKey(main.key, VAVS_DIMS), subDim = dimByKey(sub.key, VAVS_DIMS);
+  const info = VAVS_INFO[main.key];
+  const radar = radarSvg(VAVS_DIMS.map(d=>d.name), VAVS_DIMS.map(d=>raw[d.key]), 100, 360, '#c33a1e');
+  const nameLine = state.meta.name ? `${esc(state.meta.name)} 的` : '你的';
+  $('reportBox').innerHTML = `
+    <div class="main-type-hero"><div class="hero-kicker">Main tendency</div><div class="hero-name">${esc(mainDim.name)}</div><div class="hero-short">${esc(info.short)}</div></div>
+    <h3>${nameLine}七宗罪七美德人格</h3><p class="muted">档位 ${state.level} 题 · 生成于 ${new Date().toLocaleString('zh-CN')}</p>
+    <p style="margin-top:12px">${info.long}</p><p><strong>建议：</strong>${info.advice}</p>
+    <h3>14 维雷达图</h3><p class="muted">罪性与美德不是非黑即白，可以同时偏高。</p>
+    <div class="chart-wrap">${radar}</div>
+    <h3>占比排序</h3>${renderBars(ranked, VAVS_DIMS)}
+    <div class="summary"><strong>潜在倾向</strong><p>主倾向 <strong>${esc(mainDim.name)}</strong>（${fmtScore(main.score)}%）· 次倾向 <strong>${esc(subDim.name)}</strong>（${fmtScore(sub.score)}%）</p><p class="type-sub">${esc(VAVS_INFO[sub.key].short)}</p></div>
+    <div class="note"><strong>说明</strong>本测试为趣味向，不是对个人善恶的判断。</div>`;
+  localStorage.setItem('yc_last_report_vavs', JSON.stringify({testId:'vavs',level:state.level,meta:state.meta,scores:raw,main:main.key,sub:sub.key,date:new Date().toLocaleString('zh-CN')}));
+  $('toBreedBtn').style.display='none'; show('viewReport');
+}
+function buildAnimalReport(){
+  const appear={}, hit={};
+  ANIMAL_DIMS.forEach(d=>{ appear[d.key]=0; hit[d.key]=0; });
+  state.questions.forEach((q,i)=>{
+    if (appear[q.aKey]!==undefined) appear[q.aKey]++;
+    if (q.bKey!==q.aKey && appear[q.bKey]!==undefined) appear[q.bKey]++;
+    const pick = state.answers[i]==='a'?q.aKey:q.bKey;
+    if (hit[pick]!==undefined) hit[pick]++;
+  });
+  const raw={};
+  ANIMAL_DIMS.forEach(d=>{ raw[d.key]=appear[d.key]?clampScore(hit[d.key]/appear[d.key]*100):0; });
+  const ranked = normalizeTo100(raw, ANIMAL_DIMS);
+  const main = ranked[0], sub = ranked[1];
+  const mainDim = dimByKey(main.key, ANIMAL_DIMS), subDim = dimByKey(sub.key, ANIMAL_DIMS);
+  const info = ANIMAL_INFO[main.key], subInfo = ANIMAL_INFO[sub.key];
+  const nameLine = state.meta.name ? `${esc(state.meta.name)} 的` : '你的';
+  state.animalResult = main.key;
+  $('reportBox').innerHTML = `
+    <div class="main-type-hero"><div class="hero-kicker">Main type</div><div class="hero-name">${esc(mainDim.name)}</div><div class="hero-short">${esc(info.short)}</div></div>
+    <h3>${nameLine}动物塑</h3><p class="muted">档位 ${state.level} 题 · 生成于 ${new Date().toLocaleString('zh-CN')}</p>
+    <h3>动物塑解读</h3><p>${info.long}</p><p><strong>相处建议：</strong>${info.advice}</p>
+    <h3>六种动物占比</h3>${renderBars(ranked, ANIMAL_DIMS)}
+    <div class="summary"><strong>潜在动物塑</strong><p>主塑 <strong>${esc(mainDim.name)}</strong>（${fmtScore(main.score)}%）· 次塑 <strong>${esc(subDim.name)}</strong>（${fmtScore(sub.score)}%）</p><p class="type-sub">${esc(subInfo.short)}</p></div>
+    <div class="note"><strong>说明</strong>动物塑是一种趣味投射，不是科学分类。你可以继续测具体品种。</div>`;
+  localStorage.setItem('yc_last_report_animal', JSON.stringify({testId:'animal',level:state.level,meta:state.meta,scores:raw,main:main.key,sub:sub.key,date:new Date().toLocaleString('zh-CN')}));
+  $('toBreedBtn').style.display='block'; show('viewReport');
+}
+$('toBreedBtn').onclick = () => { if(!state.animalResult) return; currentTest='breed'; state.breedAnimal=state.animalResult; enterSetup(); };
+function buildBreedReport(){
+  const sum={社交:0,探索:0,独立:0,适应:0}, cnt={社交:0,探索:0,独立:0,适应:0};
+  state.questions.forEach((q,i)=>{
+    const pick = state.answers[i]==='a'?q.aKey:q.bKey;
+    if (pick==='高') sum[q.dim]++;
+    cnt[q.dim]++;
+  });
+  const raw={};
+  BREED_DIMS.forEach(d=>{ raw[d.key]=cnt[d.key]?clampScore(sum[d.key]/cnt[d.key]*100):0; });
+  const ranked = normalizeTo100(raw, BREED_DIMS);
+  const mainDim = dimByKey(ranked[0].key, BREED_DIMS);
+  const breeds = BREED_MAP[state.animalResult]||BREED_MAP['猫'];
+  const rankedBreeds = breeds.map(b=>{
+    let dist=0;
+    BREED_DIMS.forEach(d=>{ dist += Math.pow(raw[d.key]-b.profile[d.key],2); });
+    return {...b, dist:Math.sqrt(dist)};
+  }).sort((a,b)=>a.dist-b.dist);
+  const mainBreed = rankedBreeds[0], others = rankedBreeds.slice(1);
+  const nameLine = state.meta.name ? `${esc(state.meta.name)} 的` : '你的';
+  $('reportBox').innerHTML = `
+    <div class="main-type-hero"><div class="hero-kicker">Main breed</div><div class="hero-name">${esc(mainBreed.name)}</div><div class="hero-short">${esc(state.animalResult)}塑 · 具体品种</div></div>
+    <h3>${nameLine}品种倾向</h3><p class="muted">生成于 ${new Date().toLocaleString('zh-CN')}</p>
+    <p>${mainBreed.desc}</p>
+    <h3>四个维度占比</h3><p class="muted">总和 100%，主维度为「${esc(mainDim.name)}」。</p>${renderBars(ranked, BREED_DIMS)}
+    <div class="summary"><strong>同物种其他可能</strong>${others.map(b=>`<p>${b.name}：${b.desc}</p>`).join('')}</div>
+    <div class="note"><strong>说明</strong>品种倾向仅为趣味匹配。</div>`;
+  localStorage.setItem('yc_last_report_breed', JSON.stringify({testId:'breed',animal:state.animalResult,level:24,meta:state.meta,scores:raw,main:mainBreed.name,date:new Date().toLocaleString('zh-CN')}));
+  $('toBreedBtn').style.display='none'; show('viewReport');
+}
+function buildAncientReport(){
+  const raw = calcScaleRaw(ANCIENT_DIMS.map(d=>d.key), state.questions, state.answers);
+  const ranked = normalizeTo100(raw, ANCIENT_DIMS);
+  const main = ranked[0], sub = ranked[1];
+  const mainDim = dimByKey(main.key, ANCIENT_DIMS), subDim = dimByKey(sub.key, ANCIENT_DIMS);
+  const info = ANCIENT_INFO[main.key];
+  const nameLine = state.meta.name ? `${esc(state.meta.name)} 的` : '你的';
+  $('reportBox').innerHTML = `
+    <div class="main-type-hero"><div class="hero-kicker">你的古人人设</div><div class="hero-name">${esc(mainDim.name)}</div><div class="hero-short">${esc(info.short)}</div></div>
+    <h3>${nameLine}古人人设</h3><p class="muted">档位 ${state.level} 题 · 生成于 ${new Date().toLocaleString('zh-CN')}</p>
+    <p style="margin-top:12px">${info.long}</p><p><strong>提醒：</strong>${info.advice}</p>
+    <h3>八位古人占比</h3><p class="muted">总和 100%，占最大者为主人设。</p>${renderBars(ranked, ANCIENT_DIMS)}
+    <div class="summary"><strong>潜在人设</strong><p>主 <strong>${esc(mainDim.name)}</strong>（${fmtScore(main.score)}%）· 次 <strong>${esc(subDim.name)}</strong>（${fmtScore(sub.score)}%）</p><p class="type-sub">${esc(ANCIENT_INFO[sub.key].short)}</p></div>
+    <div class="note"><strong>说明</strong>古人只是性格原型，不是历史评价。</div>`;
+  localStorage.setItem('yc_last_report_ancient', JSON.stringify({testId:'ancient',level:24,meta:state.meta,scores:raw,main:main.key,sub:sub.key,date:new Date().toLocaleString('zh-CN')}));
+  $('toBreedBtn').style.display='none'; show('viewReport');
+}
+function buildGlobalCityReport(){
+  const raw = calcScaleRaw(GLOBAL_CITY_DIMS.map(d=>d.key), state.questions, state.answers);
+  const ranked = normalizeTo100(raw, GLOBAL_CITY_DIMS);
+  const main = ranked[0], sub = ranked[1];
+  const mainDim = dimByKey(main.key, GLOBAL_CITY_DIMS), subDim = dimByKey(sub.key, GLOBAL_CITY_DIMS);
+  const info = GLOBAL_CITY_INFO[main.key];
+  const nameLine = state.meta.name ? `${esc(state.meta.name)} 的` : '你的';
+  $('reportBox').innerHTML = `
+    <div class="main-type-hero"><div class="hero-kicker">Your city</div><div class="hero-name">${esc(mainDim.name)}</div><div class="hero-short">${esc(info.short)}</div></div>
+    <h3>${nameLine}全球宜居城市</h3><p class="muted">档位 ${state.level} 题 · 生成于 ${new Date().toLocaleString('zh-CN')}</p>
+    <p style="margin-top:12px">${info.long}</p><p><strong>提醒：</strong>${info.advice}</p>
+    <h3>十座城市占比</h3><p class="muted">总和 100%，占最大者为最匹配城市。</p>${renderBars(ranked, GLOBAL_CITY_DIMS)}
+    <div class="summary"><strong>潜在城市</strong><p>首选 <strong>${esc(mainDim.name)}</strong>（${fmtScore(main.score)}%）· 次选 <strong>${esc(subDim.name)}</strong>（${fmtScore(sub.score)}%）</p><p class="type-sub">${esc(GLOBAL_CITY_INFO[sub.key].short)}</p></div>
+    <div class="note"><strong>说明</strong>本测试只基于生活方式偏好，不涉及任何个人信息。</div>`;
+  localStorage.setItem('yc_last_report_globalCity', JSON.stringify({testId:'globalCity',level:24,meta:state.meta,scores:raw,main:main.key,sub:sub.key,date:new Date().toLocaleString('zh-CN')}));
+  $('toBreedBtn').style.display='none'; show('viewReport');
+}
+function buildCnCityReport(){
+  const raw = calcScaleRaw(CN_CITY_DIMS.map(d=>d.key), state.questions, state.answers);
+  const ranked = normalizeTo100(raw, CN_CITY_DIMS);
+  const main = ranked[0], sub = ranked[1];
+  const mainDim = dimByKey(main.key, CN_CITY_DIMS), subDim = dimByKey(sub.key, CN_CITY_DIMS);
+  const info = CN_CITY_INFO[main.key];
+  const nameLine = state.meta.name ? `${esc(state.meta.name)} 的` : '你的';
+  $('reportBox').innerHTML = `
+    <div class="main-type-hero"><div class="hero-kicker">Your city</div><div class="hero-name">${esc(mainDim.name)}</div><div class="hero-short">${esc(info.short)}</div></div>
+    <h3>${nameLine}中国宜居城市</h3><p class="muted">档位 ${state.level} 题 · 生成于 ${new Date().toLocaleString('zh-CN')}</p>
+    <p style="margin-top:12px">${info.long}</p><p><strong>提醒：</strong>${info.advice}</p>
+    <h3>十座城市占比</h3><p class="muted">总和 100%，占最大者为最匹配城市。</p>${renderBars(ranked, CN_CITY_DIMS)}
+    <div class="summary"><strong>潜在城市</strong><p>首选 <strong>${esc(mainDim.name)}</strong>（${fmtScore(main.score)}%）· 次选 <strong>${esc(subDim.name)}</strong>（${fmtScore(sub.score)}%）</p><p class="type-sub">${esc(CN_CITY_INFO[sub.key].short)}</p></div>
+    <div class="note"><strong>说明</strong>本测试只基于生活方式偏好，不涉及任何个人信息。</div>`;
+  localStorage.setItem('yc_last_report_cnCity', JSON.stringify({testId:'cnCity',level:32,meta:state.meta,scores:raw,main:main.key,sub:sub.key,date:new Date().toLocaleString('zh-CN')}));
+  $('toBreedBtn').style.display='none'; show('viewReport');
+}
+function buildSanrioReport(){
+  const raw = calcScaleRaw(SANRIO_DIMS.map(d=>d.key), state.questions, state.answers);
+  const ranked = normalizeTo100(raw, SANRIO_DIMS);
+  const main = ranked[0], sub = ranked[1];
+  const mainDim = dimByKey(main.key, SANRIO_DIMS), subDim = dimByKey(sub.key, SANRIO_DIMS);
+  const info = SANRIO_INFO[main.key], subInfo = SANRIO_INFO[sub.key];
+  const nameLine = state.meta.name ? `${esc(state.meta.name)} 的` : '你的';
+  const combo = `
+    <div class="combo-grid">
+      <div class="combo-card"><div class="cc-label">Main</div><div class="cc-name">${esc(mainDim.name)}</div><div class="cc-desc">${esc(info.short)}</div></div>
+      <div class="combo-card"><div class="cc-label">Secondary</div><div class="cc-name">${esc(subDim.name)}</div><div class="cc-desc">${esc(subInfo.short)}</div></div>
+    </div>`;
+  $('reportBox').innerHTML = `
+    <div class="main-type-hero"><div class="hero-kicker">Main character</div><div class="hero-name">${esc(mainDim.name)}</div><div class="hero-short">${esc(info.short)}</div></div>
+    <h3>${nameLine}三丽鸥角色</h3><p class="muted">档位 ${state.level} 题 · 生成于 ${new Date().toLocaleString('zh-CN')}</p>
+    <p style="margin-top:12px">${info.long}</p><p><strong>提醒：</strong>${info.advice}</p>
+    <h3>角色组合</h3>${combo}
+    <h3>八个角色占比</h3><p class="muted">总和 100%。</p>${renderBars(ranked, SANRIO_DIMS)}
+    <div class="note"><strong>说明</strong>三丽鸥角色只是性格原型，不是官方归类。</div>`;
+  localStorage.setItem('yc_last_report_sanrio', JSON.stringify({testId:'sanrio',level:32,meta:state.meta,scores:raw,main:main.key,sub:sub.key,date:new Date().toLocaleString('zh-CN')}));
+  $('toBreedBtn').style.display='none'; show('viewReport');
+}
+function buildStudyReport(){
+  const raw = calcScaleRaw(STUDY_DIMS.map(d=>d.key), state.questions, state.answers);
+  const ranked = normalizeTo100(raw, STUDY_DIMS);
+  const main = ranked[0], sub = ranked[1];
+  const mainDim = dimByKey(main.key, STUDY_DIMS), subDim = dimByKey(sub.key, STUDY_DIMS);
+  const info = STUDY_INFO[main.key];
+  const nameLine = state.meta.name ? `${esc(state.meta.name)} 的` : '你的';
+  $('reportBox').innerHTML = `
+    <div class="main-type-hero"><div class="hero-kicker">Study destination</div><div class="hero-name">${esc(mainDim.name)}</div><div class="hero-short">${esc(info.short)}</div></div>
+    <h3>${nameLine}留学国家倾向</h3><p class="muted">档位 ${state.level} 题 · 生成于 ${new Date().toLocaleString('zh-CN')}</p>
+    <p style="margin-top:12px">${info.long}</p><p><strong>提醒：</strong>${info.advice}</p>
+    <h3>八个国家占比</h3><p class="muted">总和 100%，占最大者为最匹配。</p>${renderBars(ranked, STUDY_DIMS)}
+    <div class="summary"><strong>潜在国家</strong><p>首选 <strong>${esc(mainDim.name)}</strong>（${fmtScore(main.score)}%）· 次选 <strong>${esc(subDim.name)}</strong>（${fmtScore(sub.score)}%）</p><p class="type-sub">${esc(STUDY_INFO[sub.key].short)}</p></div>
+    <div class="note"><strong>说明</strong>本测试基于教育体系与学生生活偏好，不涉及个人隐私。</div>`;
+  localStorage.setItem('yc_last_report_study', JSON.stringify({testId:'study',level:32,meta:state.meta,scores:raw,main:main.key,sub:sub.key,date:new Date().toLocaleString('zh-CN')}));
+  $('toBreedBtn').style.display='none'; show('viewReport');
+}
+function buildEmperorReport(){
+  const raw = calcScaleRaw(EMPEROR_DIMS.map(d=>d.key), state.questions, state.answers);
+  const ranked = normalizeTo100(raw, EMPEROR_DIMS);
+  const main = ranked[0], sub = ranked[1];
+  const mainDim = dimByKey(main.key, EMPEROR_DIMS), subDim = dimByKey(sub.key, EMPEROR_DIMS);
+  const info = EMPEROR_INFO[main.key];
+  const nameLine = state.meta.name ? `${esc(state.meta.name)} 的` : '你的';
+  $('reportBox').innerHTML = `
+    <div class="main-type-hero"><div class="hero-kicker">你的皇帝人设</div><div class="hero-name">${esc(mainDim.name)}</div><div class="hero-short">${esc(info.short)}</div></div>
+    <h3>${nameLine}皇帝人设</h3><p class="muted">档位 ${state.level} 题 · 生成于 ${new Date().toLocaleString('zh-CN')}</p>
+    <p style="margin-top:12px">${info.long}</p><p><strong>提醒：</strong>${info.advice}</p>
+    <h3>八位皇帝占比</h3><p class="muted">总和 100%，占最大者为主人设。</p>${renderBars(ranked, EMPEROR_DIMS)}
+    <div class="summary"><strong>潜在人设</strong><p>主 <strong>${esc(mainDim.name)}</strong>（${fmtScore(main.score)}%）· 次 <strong>${esc(subDim.name)}</strong>（${fmtScore(sub.score)}%）</p><p class="type-sub">${esc(EMPEROR_INFO[sub.key].short)}</p></div>
+    <div class="note"><strong>说明</strong>皇帝只是性格原型，不是历史评价。</div>`;
+  localStorage.setItem('yc_last_report_emperor', JSON.stringify({testId:'emperor',level:32,meta:state.meta,scores:raw,main:main.key,sub:sub.key,date:new Date().toLocaleString('zh-CN')}));
+  $('toBreedBtn').style.display='none'; show('viewReport');
+}
+function buildPerfumeReport(){
+  const raw = calcScaleRaw(PERFUME_DIMS.map(d=>d.key), state.questions, state.answers);
+  const ranked = normalizeTo100(raw, PERFUME_DIMS);
+  const main = ranked[0], sub = ranked[1];
+  const mainDim = dimByKey(main.key, PERFUME_DIMS), subDim = dimByKey(sub.key, PERFUME_DIMS);
+  const info = PERFUME_INFO[main.key];
+  const nameLine = state.meta.name ? `${esc(state.meta.name)} 的` : '你的';
+  $('reportBox').innerHTML = `
+    <div class="main-type-hero"><div class="hero-kicker">Your scent</div><div class="hero-name">${esc(mainDim.name)}</div><div class="hero-short">${esc(info.short)}</div></div>
+    <h3>${nameLine}香水气味</h3><p class="muted">档位 ${state.level} 题 · 生成于 ${new Date().toLocaleString('zh-CN')}</p>
+    <p style="margin-top:12px">${info.long}</p>
+    <p><strong>前 / 中 / 后调参考：</strong>${esc(info.notes)}</p>
+    <h3>八种香调占比</h3><p class="muted">总和 100%，占最大者为最适合你的香调。</p>${renderBars(ranked, PERFUME_DIMS)}
+    <div class="summary"><strong>潜在香调</strong><p>主 <strong>${esc(mainDim.name)}</strong>（${fmtScore(main.score)}%）· 次 <strong>${esc(subDim.name)}</strong>（${fmtScore(sub.score)}%）</p><p class="type-sub">${esc(PERFUME_INFO[sub.key].short)}</p></div>
+    <div class="note"><strong>说明</strong>香调匹配为趣味参考，实际选香建议先试闻。</div>`;
+  localStorage.setItem('yc_last_report_perfume', JSON.stringify({testId:'perfume',level:24,meta:state.meta,scores:raw,main:main.key,sub:sub.key,date:new Date().toLocaleString('zh-CN')}));
+  $('toBreedBtn').style.display='none'; show('viewReport');
+}
+function buildMountainReport(){
+  const raw = calcScaleRaw(MOUNTAIN_DIMS.map(d=>d.key), state.questions, state.answers);
+  const ranked = normalizeTo100(raw, MOUNTAIN_DIMS);
+  const main = ranked[0], sub = ranked[1];
+  const mainDim = dimByKey(main.key, MOUNTAIN_DIMS), subDim = dimByKey(sub.key, MOUNTAIN_DIMS);
+  const info = MOUNTAIN_INFO[main.key];
+  const nameLine = state.meta.name ? `${esc(state.meta.name)} 的` : '你的';
+  $('reportBox').innerHTML = `
+    <div class="main-type-hero"><div class="hero-kicker">Your mountain</div><div class="hero-name">${esc(mainDim.name)}</div><div class="hero-short">${esc(info.short)}</div></div>
+    <h3>${nameLine}山峰气质</h3><p class="muted">档位 ${state.level} 题 · 生成于 ${new Date().toLocaleString('zh-CN')}</p>
+    <p style="margin-top:12px">${info.long}</p><p><strong>提醒：</strong>${info.advice}</p>
+    <h3>八座山占比</h3><p class="muted">总和 100%，占最大者为你最像的山。</p>${renderBars(ranked, MOUNTAIN_DIMS)}
+    <div class="summary"><strong>潜在山峰</strong><p>主 <strong>${esc(mainDim.name)}</strong>（${fmtScore(main.score)}%）· 次 <strong>${esc(subDim.name)}</strong>（${fmtScore(sub.score)}%）</p><p class="type-sub">${esc(MOUNTAIN_INFO[sub.key].short)}</p></div>
+    <div class="note"><strong>说明</strong>山峰只是气质隐喻，不是地理评价。</div>`;
+  localStorage.setItem('yc_last_report_mountain', JSON.stringify({testId:'mountain',level:24,meta:state.meta,scores:raw,main:main.key,sub:sub.key,date:new Date().toLocaleString('zh-CN')}));
+  $('toBreedBtn').style.display='none'; show('viewReport');
+}
+function buildRestaurantReport(){
+  const raw = calcScaleRaw(RESTAURANT_DIMS.map(d=>d.key), state.questions, state.answers);
+  const ranked = normalizeTo100(raw, RESTAURANT_DIMS);
+  const main = ranked[0], sub = ranked[1];
+  const mainDim = dimByKey(main.key, RESTAURANT_DIMS), subDim = dimByKey(sub.key, RESTAURANT_DIMS);
+  const info = RESTAURANT_INFO[main.key];
+  const nameLine = state.meta.name ? `${esc(state.meta.name)} 的` : '你的';
+  const excluded = state.dietExclude.length ? `已根据你的忌口排除：${state.dietExclude.join('、')}。` : '未设置忌口。';
+  $('reportBox').innerHTML = `
+    <div class="main-type-hero"><div class="hero-kicker">Your date spot</div><div class="hero-name">${esc(mainDim.name)}</div><div class="hero-short">${esc(info.short)}</div></div>
+    <h3>${nameLine}约会餐厅类型</h3><p class="muted">档位 ${state.level} 题 · 生成于 ${new Date().toLocaleString('zh-CN')}</p>
+    <p style="margin-top:12px">${info.long}</p><p><strong>提醒：</strong>${info.advice}</p>
+    <p class="muted" style="margin-top:8px">${esc(excluded)}</p>
+    <h3>八种类型占比</h3><p class="muted">总和 100%，占最大者为最适合你的约会餐厅类型。</p>${renderBars(ranked, RESTAURANT_DIMS)}
+    <div class="summary"><strong>潜在类型</strong><p>主 <strong>${esc(mainDim.name)}</strong>（${fmtScore(main.score)}%）· 次 <strong>${esc(subDim.name)}</strong>（${fmtScore(sub.score)}%）</p><p class="type-sub">${esc(RESTAURANT_INFO[sub.key].short)}</p></div>
+    <div class="note"><strong>说明</strong>本测试只基于口味偏好，不涉及任何个人信息。</div>`;
+  localStorage.setItem('yc_last_report_restaurant', JSON.stringify({testId:'restaurant',level:32,meta:state.meta,scores:raw,main:main.key,sub:sub.key,date:new Date().toLocaleString('zh-CN')}));
+  $('toBreedBtn').style.display='none'; show('viewReport');
+}
+
+function showLastReport(testId){
+  const raw = localStorage.getItem('yc_last_report_' + testId);
+  if (!raw) return;
+  try {
+    const r = JSON.parse(raw);
+    $('reportBox').innerHTML = `
+      <div class="main-type-hero"><div class="hero-kicker">Last report</div><div class="hero-name">${esc(r.role||r.main||r.type||'报告')}</div><div class="hero-short">生成于 ${esc(r.date)}</div></div>
+      <h3>上次报告</h3><p>重新测一次可获得完整解读。</p>`;
+    $('toBreedBtn').style.display='none'; show('viewReport');
+  } catch(e){}
+}
+$('copyReportBtn').onclick = () => {
+  const text = $('reportBox').innerText.trim();
+  navigator.clipboard.writeText(text).then(()=>{ $('copyReportBtn').textContent='已复制'; setTimeout(()=>$('copyReportBtn').textContent='复制报告文字',1500); }).catch(()=>alert('复制失败，请手动选择文本复制'));
+};
+$('retakeBtn').onclick = () => {
+  if (currentCategory && CATEGORIES[currentCategory]) show('viewCategory');
+  else show('viewHome');
+  $('toBreedBtn').style.display='none';
+};
+
+renderHomeCategories();
+</script>
+</body>
+</html>
